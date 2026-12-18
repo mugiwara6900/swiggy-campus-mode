@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --swiggy-orange: #FC8019;
+    --swiggy-ink: #1C1F26;
+    --swiggy-cream: #FFF9F5;
+    --swiggy-green: #1BA672;
+    --swiggy-amber: #F59E0B;
+    --swiggy-cold: #3B82F6;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #FFF9F5;
+    color: #1C1F26;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  }
+
+  .swiggy-gradient {
+    background: linear-gradient(135deg, #FC8019 0%, #F96A0B 55%, #EA580C 100%);
+  }
+
+  .thermal-gradient {
+    background: linear-gradient(90deg, #1BA672 0%, #FC8019 52%, #3B82F6 100%);
+  }
+
+  .dark-inspector-bg {
+    background: linear-gradient(180deg, #14171F 0%, #1A1E29 100%);
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(28, 31, 38, 0.18) transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: rgba(28, 31, 38, 0.18);
+    border-radius: 9999px;
+  }
+}
