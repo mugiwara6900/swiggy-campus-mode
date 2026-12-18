@@ -70,6 +70,7 @@ export function CampusPointConsoleTab({
   const [selectedTemp, setSelectedTemp] = useState<"Hot" | "Warm" | "Cold">("Hot");
   const [selectedWait, setSelectedWait] = useState<"<2m" | "2-5m" | ">5m">("<2m");
   const [ratingSaved, setRatingSaved] = useState(false);
+  const [ratingOrderId, setRatingOrderId] = useState<string | null>(null);
 
   useEffect(() => {
     if (prefillOtp) {
@@ -189,6 +190,27 @@ export function CampusPointConsoleTab({
       wait: selectedWait,
     });
     setRatingSaved(true);
+    onRefresh();
+  }
+
+  async function handleQuickInlineRate(order: CampusOrder, temp: "Hot" | "Warm" | "Cold") {
+    setRatingOrderId(order.id);
+    try {
+      await rateHandoff({
+        order_id: order.id,
+        rating_temp: temp.toLowerCase() as "hot" | "warm" | "cold",
+        wait_mins: 1,
+      });
+    } catch {
+      // keep smooth client-side state even if offline
+    } finally {
+      setRatingOrderId(null);
+    }
+    onRatingSubmitted({
+      orderId: order.id,
+      temp,
+      wait: "<2m",
+    });
     onRefresh();
   }
 
@@ -580,7 +602,7 @@ export function CampusPointConsoleTab({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         {!done ? (
                           <button
                             type="button"
@@ -591,9 +613,44 @@ export function CampusPointConsoleTab({
                             OTP {ord.pickup_otp}
                           </button>
                         ) : (
-                          <span className="font-mono text-xs font-bold text-swiggy-green">
-                            +₹{ord.handoff_fee_inr} credited
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-mono text-[11px] font-bold text-swiggy-green">
+                              +₹{ord.handoff_fee_inr} credited
+                            </span>
+                            {ord.rating_temp ? (
+                              <span className="rounded-full border border-emerald-300 bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-swiggy-green">
+                                {ord.rating_temp === "hot"
+                                  ? "🔥 Rated Hot"
+                                  : ord.rating_temp === "warm"
+                                    ? "Rated Warm"
+                                    : "❄️ Rated Cold"}
+                              </span>
+                            ) : (
+                              <div className="inline-flex items-center gap-1 rounded-xl border border-swiggy-orange/30 bg-white px-1.5 py-0.5">
+                                <span className="text-[10px] font-bold text-swiggy-ink-muted pr-0.5">
+                                  Rate temp:
+                                </span>
+                                {(["Hot", "Warm", "Cold"] as const).map((t) => (
+                                  <button
+                                    key={t}
+                                    type="button"
+                                    disabled={ratingOrderId === ord.id}
+                                    onClick={() => handleQuickInlineRate(ord, t)}
+                                    className={cn(
+                                      "rounded-md px-1.5 py-0.5 text-[10px] font-bold transition disabled:opacity-50",
+                                      t === "Hot"
+                                        ? "bg-swiggy-green-light text-swiggy-green hover:bg-swiggy-green hover:text-white"
+                                        : t === "Warm"
+                                          ? "bg-amber-50 text-amber-800 hover:bg-amber-500 hover:text-white"
+                                          : "bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white"
+                                    )}
+                                  >
+                                    {t === "Hot" ? "🔥 Hot" : t}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                         )}
                       </div>
                     </div>

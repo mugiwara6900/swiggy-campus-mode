@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel
 
 from app.campus.db import campus_db
 from app.campus.express import FEE_TIERS
@@ -66,6 +67,24 @@ async def get_express_waves(
         "instamart_addons": INSTAMART_WAVE_ADDONS,
         "source": "campus_mode_sim",
     }
+
+
+class CorridorMergeRequest(BaseModel):
+    hall_id: str = "lbs"
+
+
+@router.post("/api/campus/express/waves/{wave_id}/corridor-merge")
+async def corridor_merge_express_wave(
+    wave_id: str,
+    payload: Optional[CorridorMergeRequest] = None,
+) -> Dict[str, Any]:
+    """Simulate T-15m Curfew-Safe Adaptive Corridor Merge (2-stop per-hall drop, 0% cancellations)."""
+    hall_id = payload.hall_id if payload else "lbs"
+    try:
+        result = campus_db.simulate_corridor_merge(wave_id=wave_id, hall_id=hall_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    return {**result, "source": "campus_mode_sim"}
 
 
 @router.post("/api/campus/express/waves/{wave_id}/join", status_code=201)

@@ -385,7 +385,7 @@ EXPRESS_WAVES_SEED: List[Dict[str, Any]] = [
         "status": "open",
         "orders_joined": 14,  # 1 more join unlocks ₹0 FREE delivery!
         "target_free_threshold": 15,
-        "max_capacity": 20,
+        "max_capacity": 15,
         "express_post_cook_mins": 22,
         "solo_transit_mins": 50,
         "restaurants": [
@@ -454,7 +454,7 @@ EXPRESS_WAVES_SEED: List[Dict[str, Any]] = [
         "status": "open",
         "orders_joined": 9,  # Seeded at 9 so 1 demo join triggers live fee drop ₹25 -> ₹15!
         "target_free_threshold": 15,
-        "max_capacity": 20,
+        "max_capacity": 15,
         "express_post_cook_mins": 27,
         "solo_transit_mins": 54,
         "restaurants": [
@@ -525,7 +525,7 @@ EXPRESS_WAVES_SEED: List[Dict[str, Any]] = [
         "status": "open",
         "orders_joined": 4,  # Break-even n*=4 hit! Retroactive ₹25 Pilot Cap active!
         "target_free_threshold": 15,
-        "max_capacity": 20,
+        "max_capacity": 15,
         "express_post_cook_mins": 24,
         "solo_transit_mins": 52,
         "restaurants": [

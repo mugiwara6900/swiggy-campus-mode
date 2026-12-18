@@ -13,6 +13,7 @@
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | **1** | Baseline Strategy + Live Rendered UI Audit | 7.4 | 6.2 | 7.0 | 6.5 | 6.8 | 6.4 | 6.6 | 0 | **66.85 / 100** | **REJECT — Epoch 2 Strategy Hardening Required** |
 | **2** | Hardened Strategy, CM1 Waterfall & Physics Lock | 8.6 | 8.7 | 8.8 | 6.5 | 6.8 | 6.4 | 7.3 | 0 | **75.25 / 100** | **STRATEGY APPROVED — Unlock Epoch 3 Core P0 Code** |
+| **3** | Core P0 Backend, OAuth Fix, Demo Reset & Slide 3 Hero | 8.7 | 9.0 | 8.8 | 7.1 | 8.2 | 8.4 | 8.6 | 0 | **83.80 / 100** | **PASS — Proceed to Epoch 4 UI Upgrades & Mobile Polish** |
 
 ---
 
@@ -143,3 +144,55 @@ Every ticket below MUST be resolved inside `docs/ANSH_OFFER_AUDIT.md`, `docs/STR
   1. `ANSH_OFFER_AUDIT.md`: bump header `Epoch 1` → `Epoch 2`, align `5–18 km` → `5–16 km`, and note `₹25` Pilot Launch Fee Cap.
   2. `STRATEGY_WAR_ROOM.md`: add 1-line `0% Instamart attach` CM1 stress check (`+₹5.7` to `+₹14.7`, still positive!).
   3. `ANSH_SLIDE_UPGRADES.md` line 158: fix `"5-Row Risk & Mitigation Playbook"` → `"4-Row Risk & Mitigation Playbook"`.
+
+
+---
+
+## Epoch 3 — Core P0 Backend, OAuth Auto-Redirect, Demo Reset & Slide 3 Hero Audit
+
+**Timestamp:** 2026-12-18 (Post `@safety-verifier` #36, Git Tag `epoch-3-pass` `03f5c16`)  
+**Automated Verification Proof:**
+- **Safety Gates (`@safety-verifier`):** 19/19 pytest PASS, `mcp_smoke.py` 3/3 COD guards PASS, `tsc`/`lint`/`build` PASS, 0 secret leaks, `GET /callback` 200, `POST /api/demo/reset` 200.
+- **Playwright Live Audit (`1440×900`, `1280×800`, `390×844`):** 0 console errors, 0 page errors, 0 failed requests; `desktop_1280_header` stayed single-row `100px` even with the new `Reset` button; Slide 3 Hero confirmed `₹129 + ₹15 = ₹144 ≤ ₹150`, `65.1°C vs 42.5°C`, and BOTH `mcp.swiggy.com/food` & `mcp.swiggy.com/im` in X-Ray; OAuth modal confirmed `http://localhost:3000/callback` default + toggle; 1-Click `Reset` returned HTTP `200`.
+
+### Visual Proof Captures (Epoch 3)
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch3_desktop_1440_tab1_express.png | Desktop Tab 1 unified 65.1C but SVG badge collision regression`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch3_desktop_1440_tab2_eats.png | Desktop Tab 2 fixed Evening slots during 7:10 PM Dinner`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch3_desktop_1440_tab3_hero_result.png | Desktop Tab 3 Slide 3 Hero nailed ₹144 pizza and /im trace`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch3_desktop_1440_tab5_ops.png | Desktop Tab 5 synced R=180/H=5/S=60 and honest Live SLA`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch3_desktop_1440_oauth_modal.png | Desktop OAuth modal showing localhost:3000/callback default`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch3_desktop_1280_header.png | Desktop 1280px single-row header with Reset button`
+
+### 7-Dimension Scorecard — Epoch 3
+
+| # | Dimension | Weight | E2 | E3 (/10) | Delta | Weighted | Evidence & Remaining Gaps |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **1** | **Strategic Moat & Whitespace Sharpness** | 15 | 8.6 | **8.7** | `+0.1` | **13.05** | `ANSH_OFFER_AUDIT.md` nits resolved. Needs live **Swiggy Student Stack Whitespace Strip** in Tab 5 (Epoch 4). |
+| **2** | **CFO & Ops Bulletproofness** | 15 | 8.7 | **9.0** | `+0.3` | **13.50** | **First `≥9.0` earned with falsifiable proof!** Canonical `R=180/H=5/S=60`, `₹20/order` incl. `H`, `65.1°C/42.5°C` synced, fake `96.4%` removed from Live Telemetry, Phase 1 vs Full KGP separated, 0%-IM-attach stress check landed. Remaining for 9.5+: fix `max_capacity=20` (`9/20` in Tab 5) → `15` (1-rider EPP rack w/ Rider #2 split) + add Corridor Merge & Anchor-Cluster proof widgets. |
+| **3** | **National Scalability & Campus Archetype Depth** | 10 | 8.8 | **8.8** | `0.0` | **8.80** | Needs live **Phase 1 Go/No-Go 5-Gate Tracker** & Readiness `≥75/100` pill in Tab 5 (Epoch 4). |
+| **4** | **Swiggy-Native UI Craft & Anti-Slop Polish** | 15 | 6.5 | **7.1** | `+0.6` | **10.65** | Desktop Tab 2 Evening fixed, `10:30 PM` `₹25 cap` fixed, `1280px` single-row header verified. **Caught 1 NEW regression + remaining Epoch 4 P0/P1 UI fixes:** (a) **`ThermalCurveCard.tsx` SVG collision** — green `Express: 65.1°C (27m)` pill now overlaps and hides `"60°C"` on the yellow `60°C Hot & Crisp Threshold` badge!; (b) **Mobile `390×844` polish pending** (`headerH=177px`, Tab 5 `IMPACT` clipping, cramped mobile 4-tier grid); (c) Desktop Tab 1 orphan 6th Instamart card; (d) `Escape` key fails to close `SwiggyOAuthModal`. |
+| **5** | **Core User Journey & Emotional "Aha!" Moments** | 15 | 6.8 | **8.2** | `+1.4` | **12.30** | Slide 3 Hero nailed `₹129 + ₹15 = ₹144 ≤ ₹150` (`65.1°C` vs `42.5°C`), unified temps across all views. Needs Epoch 4: visible **Post-Pickup Temp Rating (`Hot/Warm/Cold`)** on handed-off orders in Tab 4 + interactive **T-15m Corridor Merge** on `10:30 PM` wave. |
+| **6** | **Live Swiggy MCP Technical Mastery** | 15 | 6.4 | **8.4** | `+2.0` | **12.60** | `localhost:3000/callback` (HTTP 200), OAuth modal toggle/polling, nested `redirect_uri` unwrap, 3/3 COD guards, AND live `/food` + `/im` trace on Slide 3 Hero! Needs `Escape` key handler in OAuth modal + full E2E COD-lock & callback edge-case verification in Epoch 5. |
+| **7** | **Deck-to-Prototype 1-to-1 Sync & Demo Reliability** | 15 | 7.3 | **8.6** | `+1.3` | **12.90** | 1-Click `Reset` verified (`200 OK`), Slide 3 `₹144` & `R=180/H=5/S=60` synced 1-to-1. Fix stale Tab 1 subcopy (`"leaves kitchen 15m before"`) and Tab 5 `9/20` → `9/15` cap in Epoch 4. |
+| | **EPOCH 3 TOTAL $R(3)$** | **100** | — | — | **`+8.55`** | **83.80 / 100** | **VERDICT: PASS — Proceed to Epoch 4 (Strategic Top-3 UI Upgrades + Mobile 390px & Regression Fix)** |
+
+### Exact Epoch 4 Orders — For `@builder-actor` (Strict 5 Views, ZERO New Tabs)
+
+1. **`[P0-E4.1]` Fix Thermal SVG Badge Collision Regression (`ThermalCurveCard.tsx`) + Add Compact Anchor-Cluster Proof Row:**
+   - Move the `Express: 65.1°C (27m)` callout cleanly ABOVE the green dot (`y` offset upward or left-aligned) so it **NEVER overlaps** the yellow `60°C Hot & Crisp Threshold` badge on either `1440px` or `390px`!
+   - Add a sleek single-row **Anchor-Cluster Proof Strip** directly inside `ThermalCurveCard.tsx`: `≤350m Cluster · 6m Max Load` | `+4m Straggler Cutoff` | `63.7°C Worst Stop #1` | `15-Meal Rigid EPP Rack (Rider #2 Split at 16+)`.
+   - Fix Tab 1 restaurant header subcopy (`"1-click add to wave cart • Staggered KDS fires 3 co-located kitchens (≤350m · max 6m load)"`).
+2. **`[P0-E4.2]` Interactive Cold-Start Corridor Merge Simulator on `10:30 PM` Underfilled Wave (`Tab 1` + `backend`):**
+   - When `10:30 PM Late Night Express` (`4/15` orders, `₹25 cap`) is selected (or right on its wave bar), show a clean **`T-15m Underfill Protection`** banner with a 1-click **`Simulate Corridor Merge (LBS + MMM 2-Stop → 11/15 • ₹15)`** button (`POST /api/campus/express/waves/{wave_id}/corridor-merge` or clean state-backed endpoint reset by `/api/demo/reset`!) that updates the wave to `11/15` (`₹15` retroactive drop, `62.3°C > 60°C` 2-stop curfew-safe drop, **0% Cancellation SLA** badge) + Campus Streaks budget-neutral badge!
+3. **`[P0-E4.3]` Compact Swiggy Student Stack Whitespace Strip + Phase 1 Go/No-Go 5-Gate Tracker + `15`-Meal Cap Fix (`Tab 5` + `backend`):**
+   - Inside `SwiggyOpsTab.tsx`, add two crisp, non-cluttered executive cards:
+     - **Swiggy Student Stack Whitespace (Slide 2):** 4 compact tiles mapping *Bolt (2 km wall)*, *Eco Saver (density gap)*, *Toing (repeat fee)*, and *Campus Streaks (24h→Wave-Fill)* → exact Campus Mode unlock.
+     - **Phase 1 Go/No-Go Exit Gates (Slide 5):** 5 compact check pills (`≥65% Wave Fill ≥4`, `≥90% Hot ≥60°C`, `R/n+H ≤ 0.55S`, `≥95% OTP & ≥80% Canteen Ret.`, `≥2.2× Weekly Orders`) + `Top 50 Tier-A1 (Readiness ≥75/100)` badge.
+   - Fix `max_capacity` on single-rider waves from `20` → **`15`** (so Tab 5 `Active Wave Fill` reads `9/15 (60%)` matching the 15-meal rigid EPP rack + Rider #2 auto-split rule!).
+4. **`[P0-E4.4]` Mobile `390×844` & Desktop Anti-Slop Polish + Tab 4 Visible Post-Pickup Temp Rating:**
+   - **Tab 5 Mobile `390px` Table Clipping Fix:** Make `Solo Delivery vs. Campus Express Comparison` render cleanly as responsive stacked cards on `<sm` (zero clipped `IMPACT` column on `390px`!).
+   - **Mobile Sticky Header Compaction:** Bring mobile `390px` header height from `177px` down to **`≤128px`** (tighter padding, compact controls row).
+   - **Tab 1 Mobile + Desktop Grid Polish:** Change 4-tier fee bar to `grid-cols-2 sm:grid-cols-4` (eliminates cramped 4 narrow columns on `390px`); change Desktop Instamart 6-card grid from 5+1 orphan to `grid-cols-2 md:grid-cols-3 lg:grid-cols-6` (or clean `lg:grid-cols-3` 3×2 — ZERO orphan row!).
+   - **Tab 4 Visible Post-Pickup Temp Rating:** On every `handed_off` parcel in `CampusPointConsoleTab.tsx` (including seeded `Siddharth Verma` AND newly verified OTP handoffs), render crisp 1-tap **`Rate Arrival Temp: 🔥 Hot | 🌤 Warm | ❄️ Cold`** pills (showing saved rating badge once tapped) that call `POST /api/console/handoff/rate` and live-update Tab 5's `Student Hot SLA` telemetry!
+   - **Accessibility Fix:** Wire `Escape` key to close `SwiggyOAuthModal.tsx`!
+   - Update `shared/api-contract.md` if adding `corridor-merge` endpoint; add pytest coverage for `corridor-merge` & `15`-meal cap.

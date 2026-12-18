@@ -70,6 +70,11 @@ export function ThermalCurveCard({ wave }: ThermalCurveCardProps) {
 
   const soloArrivalX = xScale(Math.min(maxMin, thermal.solo_transit_mins));
   const soloArrivalY = yScale(thermal.solo_arrival_c);
+  // Pin green Express callout cleanly in top open quadrant (y=24..48) so it NEVER collides with 60°C badge (y=83..98)
+  const expressBadgeX = Math.min(Math.max(padL + 92, expressArrivalX - 16), width - 156);
+  const expressBadgeY = padT + 4;
+  const soloBadgeX = Math.max(padL + 10, soloArrivalX - 134);
+  const soloBadgeY = Math.max(y60 + 8, Math.min(padT + plotH - 42, soloArrivalY - 30));
 
   const hoveredPoint = hoverIdx !== null ? curve[hoverIdx] : null;
 
@@ -237,16 +242,16 @@ export function ThermalCurveCard({ wave }: ThermalCurveCardProps) {
                 strokeLinejoin="round"
               />
 
-              {/* Express Arrival Highlight Pin */}
+              {/* Express Arrival Highlight Pin + Top Leader Callout (Zero overlap with 60°C badge) */}
               <line
                 x1={expressArrivalX}
-                y1={expressArrivalY}
+                y1={expressBadgeY + 24}
                 x2={expressArrivalX}
                 y2={padT + plotH}
                 stroke="#1BA672"
                 strokeWidth={1.2}
                 strokeDasharray="3 3"
-                opacity={0.65}
+                opacity={0.7}
               />
               <circle
                 cx={expressArrivalX}
@@ -256,14 +261,14 @@ export function ThermalCurveCard({ wave }: ThermalCurveCardProps) {
                 stroke="#FFFFFF"
                 strokeWidth={2.5}
               />
-              <g transform={`translate(${Math.min(expressArrivalX + 10, width - 155)}, ${Math.max(padT + 4, expressArrivalY - 22)})`}>
+              <g transform={`translate(${expressBadgeX}, ${expressBadgeY})`}>
                 <rect
-                  width={136}
-                  height={26}
+                  width={144}
+                  height={24}
                   rx={7}
                   fill="#1BA672"
                 />
-                <text x={8} y={16.5} className="fill-white font-mono text-[10px] font-bold">
+                <text x={8} y={15.5} className="fill-white font-mono text-[10px] font-bold">
                   Express: {thermal.express_arrival_c.toFixed(1)}°C ({thermal.express_post_cook_mins}m)
                 </text>
               </g>
@@ -277,7 +282,7 @@ export function ThermalCurveCard({ wave }: ThermalCurveCardProps) {
                 stroke="#FFFFFF"
                 strokeWidth={2}
               />
-              <g transform={`translate(${Math.max(padL + 10, soloArrivalX - 134)}, ${Math.min(padT + plotH - 28, soloArrivalY - 26)})`}>
+              <g transform={`translate(${soloBadgeX}, ${soloBadgeY})`}>
                 <rect
                   width={126}
                   height={24}
@@ -389,6 +394,44 @@ export function ThermalCurveCard({ wave }: ThermalCurveCardProps) {
             <p className="mt-1.5 text-[11px] text-blue-900/75">
               1-to-1 rider waits for kitchen + {wave.distance_km} km highway + campus gate delay → food crosses below 60°C &amp; turns soggy.
             </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Anchor-Cluster Dispatch & Physical Capacity Proof Strip */}
+      <div className="border-t border-swiggy-border bg-white px-5 py-3">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          <div className="rounded-xl border border-swiggy-border bg-swiggy-cream/60 px-3 py-2">
+            <div className="font-mono text-[10px] font-extrabold text-swiggy-orange-dark">
+              ≤350m Cluster • 6m Load
+            </div>
+            <div className="text-[10px] text-swiggy-ink-muted">
+              2–3 co-located kitchens; 35–36 km/h realistic run
+            </div>
+          </div>
+          <div className="rounded-xl border border-swiggy-border bg-swiggy-cream/60 px-3 py-2">
+            <div className="font-mono text-[10px] font-extrabold text-swiggy-ink">
+              +4m Straggler Cutoff
+            </div>
+            <div className="text-[10px] text-swiggy-ink-muted">
+              Rider departs on time; late dish auto-reroutes
+            </div>
+          </div>
+          <div className="rounded-xl border border-emerald-200 bg-swiggy-green-light/50 px-3 py-2">
+            <div className="font-mono text-[10px] font-extrabold text-swiggy-green">
+              63.7°C Worst Stop #1
+            </div>
+            <div className="text-[10px] text-swiggy-ink-muted">
+              Even 2-stop merge lands 62.3°C (&gt;60°C floor)
+            </div>
+          </div>
+          <div className="rounded-xl border border-swiggy-border bg-swiggy-cream/60 px-3 py-2">
+            <div className="font-mono text-[10px] font-extrabold text-swiggy-ink">
+              15-Meal EPP Rack Cap
+            </div>
+            <div className="text-[10px] text-swiggy-ink-muted">
+              3-shelf vented box • Rider #2 auto-splits at 16+
+            </div>
           </div>
         </div>
       </div>

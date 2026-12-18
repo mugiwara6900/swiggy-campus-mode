@@ -196,8 +196,10 @@ export interface ExpressWave {
   status: WaveStatus;
   orders_joined: number;
   target_free_threshold: number; // 15
-  max_capacity: number; // 20
-  current_fee_inr: number; // 49 | 25 | 15 | 0
+  max_capacity: number; // 15 (rigid 3-shelf 55L EPP rack; Rider #2 auto-splits at 16+)
+  corridor_merged?: boolean;
+  corridor_partner_hall?: string | null;
+  current_fee_inr: number; // 25 (pilot cap) | 15 | 0
   solo_fee_inr: number; // 49
   savings_per_student_inr: number;
   next_tier_fee_inr: number | null;
@@ -501,6 +503,10 @@ All MCP proxy routes transparently return `source: "live_swiggy_mcp"` when authe
 - **`GET /api/campus/express/waves?hall_id=lbs&time_slot=evening`**
   - `time_slot` is optional (if omitted, returns all 3 daily waves sorted with active slot first).
   - Response `200`: `{ "hall_id": string, "hall": Hall, "waves": ExpressWave[], "fee_tiers": FeeTier[], "instamart_addons": InstamartAddon[], "source": "campus_mode_sim" }`
+- **`POST /api/campus/express/waves/{wave_id}/corridor-merge`**
+  - Simulates `T-15m` Curfew-Safe Adaptive Corridor Merge on an underfilled wave (e.g., `10:30 PM` `4/15` → pools adjacent corridor hall like `LBS + MMM` to `11/15`, retroactively drops fee `₹25 → ₹15`, schedules sequential 2-stop per-hall Campus Point drop, worst-case Stop #1 stays `>60°C`, 0% cancellation SLA). Cleanly reverted by `POST /api/demo/reset`.
+  - Body (optional): `{ "hall_id": "lbs" }`
+  - Response `200`: `{ "merged": true, "already_merged": boolean, "wave": ExpressWave, "corridor_label": string, "partner_hall_code": string, "previous_orders": number, "new_orders": number, "previous_fee_inr": number, "new_fee_inr": number, "worst_case_stop1_temp_c": number, "cancellation_sla": string, "message": string, "source": "campus_mode_sim" }`
 - **`POST /api/campus/express/waves/{wave_id}/join`**
   - Body:
     ```json

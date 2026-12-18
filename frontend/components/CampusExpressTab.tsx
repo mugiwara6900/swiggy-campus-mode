@@ -5,11 +5,14 @@ import {
   Check,
   Clock,
   Flame,
+  GitMerge,
+  Loader2,
   MapPin,
   Minus,
   PartyPopper,
   Plus,
   Share2,
+  ShieldCheck,
   Sparkles,
   Star,
   Thermometer,
@@ -51,6 +54,8 @@ interface CampusExpressTabProps {
     ordersJoined: number;
   } | null;
   onDismissFeeDrop: () => void;
+  onTriggerCorridorMerge?: (waveId: string) => Promise<void>;
+  mergingWaveId?: string | null;
 }
 
 export function CampusExpressTab({
@@ -69,6 +74,8 @@ export function CampusExpressTab({
   onOpenCart,
   feeDropBanner,
   onDismissFeeDrop,
+  onTriggerCorridorMerge,
+  mergingWaveId = null,
 }: CampusExpressTabProps) {
   const activeWave = waves.find((w) => w.id === selectedWaveId) ?? waves[0] ?? null;
 
@@ -104,6 +111,21 @@ export function CampusExpressTab({
       </div>
     );
   }
+
+  const corridorPartnerMap: Record<string, string> = {
+    lbs: "MMM",
+    mmm: "LBS",
+    snig: "MT",
+    mt: "SNIG",
+    patel: "Azad",
+    azad: "Patel",
+    nehru: "LLR",
+    llr: "Nehru",
+    rp: "BRH",
+    brh: "RP",
+  };
+  const partnerHallCode =
+    activeWave.corridor_partner_hall || corridorPartnerMap[hall.id] || "MMM";
 
   const fillPct = Math.min(
     100,
@@ -406,7 +428,7 @@ export function CampusExpressTab({
           </div>
 
           {/* Tier Milestones */}
-          <div className="mt-2.5 grid grid-cols-4 gap-2">
+          <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {feeTiers.map((tier) => {
               const reached = activeWave.orders_joined >= tier.min_orders;
               return (
@@ -434,6 +456,70 @@ export function CampusExpressTab({
               );
             })}
           </div>
+
+          {/* Cold-Start T-15m Corridor Merge Simulator & Anti-Sniping SLA Bar */}
+          {(activeWave.orders_joined < 10 || activeWave.corridor_merged) && (
+            <div
+              className={cn(
+                "mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 text-xs transition-all",
+                activeWave.corridor_merged
+                  ? "border-emerald-300 bg-swiggy-green-light/70"
+                  : "border-amber-200 bg-amber-50/75"
+              )}
+            >
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-extrabold uppercase",
+                      activeWave.corridor_merged
+                        ? "bg-swiggy-green text-white"
+                        : "bg-swiggy-ink text-white"
+                    )}
+                  >
+                    <GitMerge className="h-3 w-3" />
+                    {activeWave.corridor_merged
+                      ? `Corridor Merged: ${hall.code} + ${partnerHallCode} (2-Stop Drop)`
+                      : "T-15m Cold-Start Guard • 0% Cancellation SLA"}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-swiggy-green">
+                    <ShieldCheck className="h-3 w-3" />
+                    Retroactive ₹25 Cap • Budget-Neutral Streaks
+                  </span>
+                </div>
+                <p className="text-[11px] text-swiggy-ink-muted leading-snug">
+                  {activeWave.corridor_merged ? (
+                    <>
+                      Adjacent halls pooled (<strong className="text-swiggy-ink">{activeWave.orders_joined}/15</strong>) — fee dropped retroactively to{" "}
+                      <strong className="font-mono text-swiggy-green">{formatINR(activeWave.current_fee_inr)}</strong>! Rider makes{" "}
+                      <strong className="text-swiggy-ink">2 sequential per-hall drops</strong> (zero post-curfew walking); worst-case Stop #1 stays{" "}
+                      <strong className="font-mono text-swiggy-green">62.3°C (&gt;60°C)</strong>.
+                    </>
+                  ) : (
+                    <>
+                      Below 5 orders at T-15m? Auto-merges adjacent corridor (<strong className="text-swiggy-ink">{hall.code} + {partnerHallCode}</strong>, 2-stop per-hall drop, zero curfew walk) or co-loads with Eco Saver under the ₹25 cap — <strong className="text-swiggy-ink">never cancels</strong>.
+                    </>
+                  )}
+                </p>
+              </div>
+
+              {!activeWave.corridor_merged && onTriggerCorridorMerge && (
+                <button
+                  type="button"
+                  disabled={mergingWaveId === activeWave.id}
+                  onClick={() => onTriggerCorridorMerge(activeWave.id)}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-swiggy-ink px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-swiggy-orange disabled:opacity-50"
+                >
+                  {mergingWaveId === activeWave.id ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <GitMerge className="h-3.5 w-3.5 text-swiggy-orange" />
+                  )}
+                  Simulate T-15m Corridor Merge ({hall.code} + {partnerHallCode} → 11/15 • ₹15)
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </section>
 
@@ -448,7 +534,7 @@ export function CampusExpressTab({
               Restaurants on {activeWave.name} ({activeWave.cluster_name})
             </h2>
             <p className="text-xs text-swiggy-ink-muted">
-              1-click add to wave cart • Every dish leaves kitchen 15m before hot-box dispatch
+              1-click add to wave cart • Staggered KDS syncs ≤350m cluster kitchens (6m load cap, +4m straggler cutoff)
             </p>
           </div>
           {cartItems.length > 0 && cartItems[0].channel === "express_wave" && (
@@ -602,7 +688,7 @@ export function CampusExpressTab({
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {instamartAddons.map((addon) => {
             const qty = getAddonQty(addon.id);
             return (

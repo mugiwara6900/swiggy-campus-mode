@@ -174,6 +174,8 @@ export interface ExpressWave {
   orders_joined: number;
   target_free_threshold: number;
   max_capacity: number;
+  corridor_merged?: boolean;
+  corridor_partner_hall?: string | null;
   current_fee_inr: number;
   solo_fee_inr: number;
   savings_per_student_inr: number;
@@ -221,6 +223,8 @@ export interface CampusOrder {
   handoff_fee_inr: number;
   created_at: string;
   handed_off_at: string | null;
+  rating_temp?: "hot" | "warm" | "cold" | null;
+  rating_wait_mins?: number | null;
   source: DataSource;
 }
 
@@ -463,6 +467,22 @@ export interface JoinWaveRequest {
   items: CartItemInput[];
   instamart_addons: CartItemInput[];
   notes?: string;
+}
+
+export interface CorridorMergeResponse {
+  merged: boolean;
+  already_merged: boolean;
+  wave: ExpressWave;
+  corridor_label: string;
+  partner_hall_code: string;
+  previous_orders: number;
+  new_orders: number;
+  previous_fee_inr: number;
+  new_fee_inr: number;
+  worst_case_stop1_temp_c: number;
+  cancellation_sla: string;
+  message: string;
+  source: "campus_mode_sim";
 }
 
 export interface JoinWaveResponse {

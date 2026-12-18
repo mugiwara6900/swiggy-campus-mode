@@ -95,11 +95,13 @@ class CampusDatabase:
                     status TEXT NOT NULL DEFAULT 'open',
                     orders_joined INTEGER NOT NULL DEFAULT 0,
                     target_free_threshold INTEGER NOT NULL DEFAULT 15,
-                    max_capacity INTEGER NOT NULL DEFAULT 20,
+                    max_capacity INTEGER NOT NULL DEFAULT 15,
                     express_post_cook_mins INTEGER NOT NULL DEFAULT 18,
                     solo_transit_mins INTEGER NOT NULL DEFAULT 54,
                     arrived_at TEXT,
-                    measured_temp_c REAL
+                    measured_temp_c REAL,
+                    corridor_merged INTEGER NOT NULL DEFAULT 0,
+                    corridor_partner_hall TEXT
                 );
 
                 CREATE TABLE IF NOT EXISTS express_restaurants (
@@ -159,6 +161,18 @@ class CampusDatabase:
                 );
                 """
             )
+            # Safe additive column check for existing SQLite files created before Epoch 4
+            wave_cols = {
+                r["name"] for r in conn.execute("PRAGMA table_info(express_waves)").fetchall()
+            }
+            if "corridor_merged" not in wave_cols:
+                conn.execute(
+                    "ALTER TABLE express_waves ADD COLUMN corridor_merged INTEGER NOT NULL DEFAULT 0"
+                )
+            if "corridor_partner_hall" not in wave_cols:
+                conn.execute(
+                    "ALTER TABLE express_waves ADD COLUMN corridor_partner_hall TEXT"
+                )
 
     def counts(self) -> Dict[str, int]:
         with self.connect() as conn:
@@ -387,6 +401,8 @@ class CampusDatabase:
             "orders_joined": int(row["orders_joined"]),
             "target_free_threshold": int(row["target_free_threshold"]),
             "max_capacity": int(row["max_capacity"]),
+            "corridor_merged": bool(row["corridor_merged"]) if "corridor_merged" in row.keys() else False,
+            "corridor_partner_hall": row["corridor_partner_hall"] if "corridor_partner_hall" in row.keys() else None,
             **fee_info,
             "thermal": thermal,
             "timeline": timeline,
@@ -638,6 +654,87 @@ class CampusDatabase:
             "rating_temp": row["rating_temp"] if "rating_temp" in row.keys() else None,
             "rating_wait_mins": int(row["rating_wait_mins"]) if "rating_wait_mins" in row.keys() and row["rating_wait_mins"] is not None else None,
             "source": row["source"],
+        }
+
+    def simulate_corridor_merge(
+        self,
+        wave_id: str,
+        *,
+        hall_id: str = "lbs",
+    ) -> Dict[str, Any]:
+        """Simulate T-15m Curfew-Safe Adaptive Corridor Merge (2-stop sequential per-hall Campus Point drop)."""
+        corridor_pairs: Dict[str, str] = {
+            "lbs": "mmm",
+            "mmm": "lbs",
+            "snig": "mt",
+            "mt": "snig",
+            "patel": "azad",
+            "azad": "patel",
+            "nehru": "llr",
+            "llr": "nehru",
+            "rp": "brh",
+            "brh": "rp",
+        }
+        primary_hall = self.get_hall(hall_id) or self.get_hall("lbs")
+        primary_id = primary_hall["id"] if primary_hall else "lbs"
+        primary_code = primary_hall["code"] if primary_hall else "LBS"
+        partner_id = corridor_pairs.get(primary_id, "mmm")
+        partner_hall = self.get_hall(partner_id)
+        partner_code = partner_hall["code"] if partner_hall else "MMM"
+
+        with self.connect() as conn:
+            wave_row = conn.execute("SELECT * FROM express_waves WHERE id = ?", (wave_id,)).fetchone()
+            if not wave_row:
+                raise KeyError(f"Unknown Express wave: {wave_id}")
+
+            prev_orders = int(wave_row["orders_joined"])
+            prev_fee = compute_wave_fee(prev_orders)["current_fee_inr"]
+            already_merged = bool(wave_row["corridor_merged"]) if "corridor_merged" in wave_row.keys() else False
+
+            if already_merged:
+                new_orders = prev_orders
+                new_post_cook = int(wave_row["express_post_cook_mins"])
+                partner_code = wave_row["corridor_partner_hall"] or partner_code
+            else:
+                # Pool adjacent hall corridor orders (e.g. +7 MMM orders -> 4 + 7 = 11/15, drops fee ₹25 -> ₹15!)
+                partner_orders = 7
+                new_orders = max(11, prev_orders + partner_orders) if prev_orders < 10 else prev_orders + 3
+                # Sequential 2-stop per-hall Campus Point drop adds +3 min hop (zero curfew walking!)
+                new_post_cook = int(wave_row["express_post_cook_mins"]) + 3
+                conn.execute(
+                    """
+                    UPDATE express_waves
+                    SET orders_joined = ?,
+                        express_post_cook_mins = ?,
+                        corridor_merged = 1,
+                        corridor_partner_hall = ?
+                    WHERE id = ?
+                    """,
+                    (new_orders, new_post_cook, partner_code, wave_id),
+                )
+
+        updated_wave = self.get_express_wave(wave_id, hall_id=primary_id)
+        new_fee = updated_wave["current_fee_inr"] if updated_wave else compute_wave_fee(new_orders)["current_fee_inr"]
+        # Worst-case Stop #1 + 2-stop Corridor Merge (+3m above avg) stays safely >60°C
+        worst_case_thermal = estimate_thermal_arrival(new_post_cook + 3, int(wave_row["solo_transit_mins"]))
+        corridor_label = f"{primary_code} + {partner_code} (2-Stop Per-Hall Drop)"
+
+        return {
+            "merged": True,
+            "already_merged": already_merged,
+            "wave": updated_wave,
+            "corridor_label": corridor_label,
+            "partner_hall_code": partner_code,
+            "previous_orders": prev_orders,
+            "new_orders": new_orders,
+            "previous_fee_inr": prev_fee,
+            "new_fee_inr": new_fee,
+            "worst_case_stop1_temp_c": worst_case_thermal["express_arrival_c"],
+            "cancellation_sla": "0% Cancellations (Eco Saver / IM co-load fallback if corridor < 4)",
+            "message": (
+                f"T-15m Corridor Merge activated ({corridor_label}): {prev_orders}→{new_orders}/15 joined, "
+                f"retroactive fee dropped ₹{prev_fee}→₹{new_fee}, worst-case Stop #1 {worst_case_thermal['express_arrival_c']}°C (>60°C)."
+            ),
         }
 
     def mark_wave_arrived(

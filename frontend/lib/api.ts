@@ -20,6 +20,7 @@ import type {
   CampusOrder,
   CampusPointConsoleResponse,
   ConciergeChatResponse,
+  CorridorMergeResponse,
   ExpressWavesResponse,
   HallsResponse,
   HealthResponse,
@@ -220,6 +221,19 @@ export async function fetchExpressWaves(
   } catch {
     return mockWaves(hallId, timeSlot);
   }
+}
+
+export async function triggerCorridorMerge(
+  waveId: string,
+  hallId: string
+): Promise<CorridorMergeResponse> {
+  return apiFetch<CorridorMergeResponse>(
+    `/api/campus/express/waves/${encodeURIComponent(waveId)}/corridor-merge`,
+    {
+      method: "POST",
+      body: JSON.stringify({ hall_id: hallId }),
+    }
+  );
 }
 
 export async function joinExpressWave(

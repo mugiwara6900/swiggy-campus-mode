@@ -10,7 +10,10 @@ import {
   IndianRupee,
   Layers,
   MapPin,
+  ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
+  Target,
   Thermometer,
   TrendingUp,
   Truck,
@@ -466,11 +469,16 @@ export function SwiggyOpsTab({ opsData, sessionRatings }: SwiggyOpsTabProps) {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Wave Fill Breakdown */}
         <div className="rounded-3xl border border-swiggy-border bg-white p-5 shadow-card lg:col-span-5">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-base font-extrabold text-swiggy-ink">
-              Active Wave Fill &amp; Trips Saved
-            </h2>
-            <Flame className="h-4 w-4 text-swiggy-orange" />
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 className="font-display text-base font-extrabold text-swiggy-ink">
+                Active Wave Fill &amp; Trips Saved
+              </h2>
+              <p className="text-[11px] text-swiggy-ink-muted">
+                15-meal rigid EPP rack cap • Rider #2 auto-splits at 16+
+              </p>
+            </div>
+            <Flame className="h-4 w-4 shrink-0 text-swiggy-orange" />
           </div>
 
           <div className="space-y-3.5">
@@ -489,7 +497,7 @@ export function SwiggyOpsTab({ opsData, sessionRatings }: SwiggyOpsTabProps) {
                       {w.cluster_name}
                     </div>
                   </div>
-                  <span className="rounded-lg bg-swiggy-green-light px-2 py-0.5 font-mono text-xs font-extrabold text-swiggy-green">
+                  <span className="shrink-0 rounded-lg bg-swiggy-green-light px-2 py-0.5 font-mono text-xs font-extrabold text-swiggy-green">
                     {w.rider_trips_saved} trips saved
                   </span>
                 </div>
@@ -503,7 +511,7 @@ export function SwiggyOpsTab({ opsData, sessionRatings }: SwiggyOpsTabProps) {
 
                 <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] text-swiggy-ink-muted">
                   <span>
-                    {w.orders_joined}/{w.max_capacity} orders ({w.fill_pct}%)
+                    {w.orders_joined}/{w.max_capacity} meals ({w.fill_pct}%)
                   </span>
                   <span>
                     Fee {w.current_fee_inr === 0 ? "₹0" : formatINR(w.current_fee_inr)} •{" "}
@@ -515,7 +523,7 @@ export function SwiggyOpsTab({ opsData, sessionRatings }: SwiggyOpsTabProps) {
           </div>
         </div>
 
-        {/* Unit Economics Table */}
+        {/* Unit Economics Table (Responsive Stacked Cards on <sm, Clean Table on sm+) */}
         <div className="rounded-3xl border border-swiggy-border bg-white p-5 shadow-card lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
@@ -532,7 +540,45 @@ export function SwiggyOpsTab({ opsData, sessionRatings }: SwiggyOpsTabProps) {
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Stacked Cards (< sm) — Zero Horizontal Clipping on 390px */}
+          <div className="space-y-3 sm:hidden">
+            {unit_economics_comparison.map((row) => (
+              <div
+                key={row.metric}
+                className="rounded-2xl border border-swiggy-border bg-swiggy-cream/40 p-3.5 space-y-2"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-display text-xs font-extrabold text-swiggy-ink leading-snug">
+                    {row.metric}
+                  </span>
+                  <span className="shrink-0 rounded-full bg-swiggy-green-light px-2 py-0.5 font-mono text-[10px] font-extrabold text-swiggy-green">
+                    {row.delta_label}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  <div className="rounded-xl border border-blue-200/70 bg-white p-2">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-swiggy-ink-muted">
+                      Solo Baseline
+                    </div>
+                    <div className="mt-0.5 font-semibold text-blue-700 leading-snug">
+                      {row.solo_delivery}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-emerald-200/80 bg-white p-2">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-swiggy-ink-muted">
+                      Campus Express
+                    </div>
+                    <div className="mt-0.5 font-bold text-swiggy-ink leading-snug">
+                      {row.campus_express}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop / Tablet Table (sm+) */}
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-swiggy-border text-[10px] font-bold uppercase tracking-wider text-swiggy-ink-muted">
@@ -562,6 +608,104 @@ export function SwiggyOpsTab({ opsData, sessionRatings }: SwiggyOpsTabProps) {
           </div>
         </div>
       </div>
+
+      {/* Swiggy Student Stack Whitespace Strip + Phase 1 Go/No-Go 5-Gate Tracker */}
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Swiggy Student Stack Whitespace (Ansh's Verified Audit) */}
+        <div className="rounded-3xl border border-swiggy-border bg-white p-5 shadow-card lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-swiggy-orange" />
+              <h2 className="font-display text-sm font-extrabold text-swiggy-ink">
+                Swiggy Student Stack Whitespace — Why Campus Mode Complements, Not Duplicates
+              </h2>
+            </div>
+            <span className="rounded-full bg-swiggy-orange-light px-2.5 py-0.5 font-mono text-[10px] font-bold text-swiggy-orange-dark">
+              FULFILLMENT LAYER
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="rounded-2xl border border-swiggy-border bg-swiggy-cream/40 p-3">
+              <div className="flex items-center justify-between text-[11px] font-extrabold text-swiggy-ink">
+                <span>Bolt (≤2 km Wall)</span>
+                <span className="font-mono text-[10px] text-swiggy-orange-dark">→ Express 5–16 km</span>
+              </div>
+              <p className="mt-1 text-[11px] text-swiggy-ink-muted leading-snug">
+                10-min Bolt stops at 2 km &amp; misses offline hall canteens. Campus Express bridges 5–16 km town chains hot; Campus Eats digitizes 0–2 km canteens.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-swiggy-border bg-swiggy-cream/40 p-3">
+              <div className="flex items-center justify-between text-[11px] font-extrabold text-swiggy-ink">
+                <span>Eco Saver &amp; 99 Store</span>
+                <span className="font-mono text-[10px] text-swiggy-orange-dark">→ Scheduled Waves</span>
+              </div>
+              <p className="mt-1 text-[11px] text-swiggy-ink-muted leading-snug">
+                Opportunistic grouping (RHP p.233) times out on sparse remote campuses. Fixed cut-offs pool demand to hit break-even n* = 4 cleanly.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-swiggy-border bg-swiggy-cream/40 p-3">
+              <div className="flex items-center justify-between text-[11px] font-extrabold text-swiggy-ink">
+                <span>Toing &amp; One Lite</span>
+                <span className="font-mono text-[10px] text-swiggy-green">→ CM1 +₹8 to +₹17</span>
+              </div>
+              <p className="mt-1 text-[11px] text-swiggy-ink-muted leading-snug">
+                Toing excludes repeat delivery fees &amp; One Lite bleeds -₹34.8 solo CM1 (illustrative). Wave-fill compresses cost to R/n+H &lt; S.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-swiggy-border bg-swiggy-cream/40 p-3">
+              <div className="flex items-center justify-between text-[11px] font-extrabold text-swiggy-ink">
+                <span>Campus Streaks (4,800+)</span>
+                <span className="font-mono text-[10px] text-swiggy-green">→ Budget-Neutral</span>
+              </div>
+              <p className="mt-1 text-[11px] text-swiggy-ink-muted leading-snug">
+                Upgrades passive 24h cashback into synchronized wave-fill triggers without stacking extra subsidies on ₹0 delivery.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Phase 1 Go/No-Go 5-Gate Tracker */}
+        <div className="rounded-3xl border border-swiggy-border bg-white p-5 shadow-card lg:col-span-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div className="flex items-center gap-2">
+              <Target className="h-4 w-4 text-swiggy-green" />
+              <h2 className="font-display text-sm font-extrabold text-swiggy-ink">
+                Phase 1 Go / No-Go 5-Gate Tracker
+              </h2>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-swiggy-green-light px-2.5 py-0.5 font-mono text-[10px] font-bold text-swiggy-green">
+              <ShieldCheck className="h-3 w-3" />
+              Readiness ≥75/100 → Top 50
+            </span>
+          </div>
+
+          <div className="space-y-2 text-[11px]">
+            {[
+              { gate: "1. Wave Fill", target: "≥65% waves hit n ≥ 4 (n*) by Week 3" },
+              { gate: "2. Thermal SLA", target: "≥90% audited parcels ≥60°C (<5% Cold)" },
+              { gate: "3. Unit Econ", target: "Realized (R/n + H) ≤ 0.55×S & CM1 > 0" },
+              { gate: "4. Hub Ops", target: "≥95% OTP handoffs & ≥80% Wk-4 canteen retention" },
+              { gate: "5. Habit Lift", target: "≥2.2× weekly orders/active user vs control halls" },
+            ].map((item) => (
+              <div
+                key={item.gate}
+                className="flex items-center justify-between gap-2 rounded-xl border border-swiggy-border bg-swiggy-cream/50 px-3 py-2"
+              >
+                <span className="font-display font-extrabold text-swiggy-ink shrink-0">
+                  {item.gate}
+                </span>
+                <span className="font-mono text-[10px] font-semibold text-swiggy-ink-muted text-right">
+                  {item.target}
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2.5 text-[10px] text-swiggy-ink-muted">
+            Screens 2,800 non-metro Streaks campuses → Top 50 Tier-A1 (5–16 km, ≥3k residents). Hill/zero-chain campuses (e.g. IIT Mandi) stay Campus Eats only.
+          </p>
+        </div>
+      </section>
 
       {/* Transparent Financial Integrity Disclaimer Footer */}
       <footer className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/70 bg-amber-50/80 px-5 py-3.5 text-xs text-amber-950">

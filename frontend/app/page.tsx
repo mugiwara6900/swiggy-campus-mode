@@ -22,6 +22,7 @@ import {
   fetchOpsSummary,
   resetDemoState,
   searchInstamartMcp,
+  triggerCorridorMerge,
 } from "@/lib/api";
 import { MOCK_HALLS } from "@/lib/mockData";
 import type {
@@ -92,6 +93,7 @@ export default function SwiggyCampusModePage() {
   const [toast, setToast] = useState<string | null>(null);
   const [sessionRatings, setSessionRatings] = useState<PostPickupRating[]>([]);
   const [resettingDemo, setResettingDemo] = useState<boolean>(false);
+  const [mergingWaveId, setMergingWaveId] = useState<string | null>(null);
 
   const selectedHall = useMemo(
     () => halls.find((h) => h.id === selectedHallId) ?? halls[0] ?? MOCK_HALLS[0],
@@ -380,6 +382,31 @@ export default function SwiggyCampusModePage() {
     }
   }
 
+  async function handleCorridorMerge(waveId: string) {
+    if (mergingWaveId) return;
+    setMergingWaveId(waveId);
+    try {
+      const res = await triggerCorridorMerge(waveId, selectedHallId);
+      if (res.wave) {
+        setWaves((prev) => prev.map((w) => (w.id === res.wave.id ? res.wave : w)));
+      }
+      if (res.new_fee_inr < res.previous_fee_inr && res.wave) {
+        setFeeDropBanner({
+          waveName: `${res.wave.name} (${res.corridor_label})`,
+          previousFee: res.previous_fee_inr,
+          newFee: res.new_fee_inr,
+          ordersJoined: res.new_orders,
+        });
+      }
+      await refreshConsoleAndOps();
+      showToast(res.message);
+    } catch {
+      showToast("Corridor Merge simulation requires FastAPI backend.");
+    } finally {
+      setMergingWaveId(null);
+    }
+  }
+
   function handleOrderConfirmed(result: {
     order: CampusOrder;
     updatedWave?: ExpressWave;
@@ -477,6 +504,8 @@ export default function SwiggyCampusModePage() {
             onOpenCart={() => setCartOpen(true)}
             feeDropBanner={feeDropBanner}
             onDismissFeeDrop={() => setFeeDropBanner(null)}
+            onTriggerCorridorMerge={handleCorridorMerge}
+            mergingWaveId={mergingWaveId}
           />
         )}
 

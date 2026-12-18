@@ -116,6 +116,18 @@ export function SwiggyOAuthModal({
     };
   }, [open, authStatus.authenticated, backendOffline, startData]);
 
+  // Close modal cleanly on Escape key
+  useEffect(() => {
+    if (!open) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   async function handleStartOAuth() {
@@ -204,7 +216,15 @@ export function SwiggyOAuthModal({
   const effectiveRedirectUri = startData?.redirect_uri || preferredRedirectUri || authStatus.redirect_uri;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-swiggy-ink/60 p-4 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-swiggy-ink/60 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Swiggy MCP Live Connection"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-swiggy-border bg-white shadow-2xl animate-fade-up">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-swiggy-border bg-swiggy-cream px-6 py-4">

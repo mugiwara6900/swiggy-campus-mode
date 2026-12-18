@@ -118,27 +118,28 @@ export function TopCommandShell({
 
   return (
     <header className="sticky top-0 z-40 border-b border-swiggy-border bg-white/95 backdrop-blur-md">
-      {/* Upper Command Row */}
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 py-2 lg:flex-nowrap">
+      {/* Upper Command Row (Compact ≤124px on 390px mobile, crisp single-row on desktop) */}
+      <div className="mx-auto max-w-[1400px] px-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 py-1.5 sm:gap-2 sm:py-2 lg:flex-nowrap">
           {/* Left: Brand Lockup + Hall Selector */}
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <button
               type="button"
               onClick={() => onSelectTab("express")}
-              className="group flex shrink-0 items-center gap-2 text-left"
+              className="group flex shrink-0 items-center gap-1.5 sm:gap-2 text-left"
             >
-              <SwiggyMark className="h-8 w-8 shrink-0 shadow-sm transition-transform group-hover:scale-105" />
+              <SwiggyMark className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 shadow-sm transition-transform group-hover:scale-105" />
               <div className="whitespace-nowrap">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-display text-base font-extrabold tracking-tight text-swiggy-ink xl:text-lg">
+                <div className="flex items-center gap-1 sm:gap-1.5">
+                  <span className="font-display text-sm sm:text-base font-extrabold tracking-tight text-swiggy-ink xl:text-lg">
                     Swiggy
                   </span>
-                  <span className="rounded-md bg-swiggy-orange-light px-1.5 py-0.5 font-display text-[10px] font-extrabold uppercase tracking-wide text-swiggy-orange-dark border border-swiggy-orange/20 xl:text-[11px]">
-                    Campus Mode
+                  <span className="rounded-md bg-swiggy-orange-light px-1.5 py-0.5 font-display text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wide text-swiggy-orange-dark border border-swiggy-orange/20 xl:text-[11px]">
+                    Campus
+                    <span className="hidden sm:inline"> Mode</span>
                   </span>
                 </div>
-                <p className="text-[10px] font-medium text-swiggy-ink-muted leading-none mt-0.5">
+                <p className="hidden sm:block text-[10px] font-medium text-swiggy-ink-muted leading-none mt-0.5">
                   Powered by Swiggy MCP
                   <span className="hidden 2xl:inline"> • Sarvottam Munchies</span>
                 </p>
@@ -152,14 +153,15 @@ export function TopCommandShell({
               <button
                 type="button"
                 onClick={() => setHallMenuOpen((o) => !o)}
-                className="flex items-center gap-1.5 rounded-xl border border-swiggy-border bg-swiggy-cream/70 px-2.5 py-1.5 text-left transition-colors hover:border-swiggy-orange/40 hover:bg-swiggy-orange-light/40"
+                className="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-swiggy-border bg-swiggy-cream/70 px-2 py-1 sm:px-2.5 sm:py-1.5 text-left transition-colors hover:border-swiggy-orange/40 hover:bg-swiggy-orange-light/40"
               >
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-swiggy-orange" />
                 <div className="leading-tight whitespace-nowrap">
-                  <div className="flex items-center gap-1 text-xs font-bold text-swiggy-ink">
-                    <span>IIT KGP</span>
-                    <span className="text-swiggy-ink-muted">•</span>
-                    <span className="text-swiggy-orange-dark">{selectedHall.code} Hall</span>
+                  <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold text-swiggy-ink">
+                    <span className="hidden sm:inline">IIT KGP</span>
+                    <span className="hidden sm:inline text-swiggy-ink-muted">•</span>
+                    <span className="text-swiggy-orange-dark">{selectedHall.code}</span>
+                    <span className="hidden sm:inline text-swiggy-orange-dark">Hall</span>
                   </div>
                   <div className="hidden max-w-[165px] truncate text-[10px] text-swiggy-ink-muted 2xl:block">
                     {selectedHall.campus_point_name}
@@ -167,7 +169,7 @@ export function TopCommandShell({
                 </div>
                 <ChevronDown
                   className={cn(
-                    "h-3.5 w-3.5 text-swiggy-ink-muted transition-transform",
+                    "h-3 w-3 sm:h-3.5 sm:w-3.5 text-swiggy-ink-muted transition-transform",
                     hallMenuOpen && "rotate-180"
                   )}
                 />
@@ -252,7 +254,7 @@ export function TopCommandShell({
                     type="button"
                     onClick={() => onSelectTimeSlot(slot.id)}
                     className={cn(
-                      "flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-all xl:px-2.5 xl:text-xs",
+                      "flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 sm:py-1.5 text-[10px] sm:text-[11px] font-semibold transition-all xl:px-2.5 xl:text-xs",
                       active
                         ? "bg-swiggy-ink text-white shadow-sm"
                         : "text-swiggy-ink-muted hover:bg-white/80 hover:text-swiggy-ink"
@@ -260,7 +262,7 @@ export function TopCommandShell({
                   >
                     <Icon
                       className={cn(
-                        "h-3.5 w-3.5 shrink-0",
+                        "h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0",
                         active ? "text-swiggy-orange" : "text-swiggy-ink-muted"
                       )}
                     />
@@ -288,7 +290,7 @@ export function TopCommandShell({
               type="button"
               onClick={onOpenAuthModal}
               className={cn(
-                "flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-xs font-bold transition-all xl:px-3",
+                "flex items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-full border px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-bold transition-all xl:px-3",
                 authStatus.authenticated
                   ? "border-emerald-500/40 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
                   : "border-swiggy-orange/40 bg-swiggy-orange-light/70 text-swiggy-orange-dark hover:bg-swiggy-orange-light"
@@ -297,14 +299,15 @@ export function TopCommandShell({
               {authStatus.authenticated ? (
                 <>
                   <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse-dot" />
-                  <span>Swiggy MCP Live</span>
+                  <span className="hidden sm:inline">Swiggy MCP Live</span>
+                  <span className="sm:hidden">MCP Live</span>
                 </>
               ) : (
                 <>
                   <PlugZap className="h-3.5 w-3.5 shrink-0 text-swiggy-orange" />
                   <span className="hidden 2xl:inline">Connect Swiggy MCP (Live OAuth)</span>
                   <span className="hidden sm:inline 2xl:hidden">Connect Swiggy MCP</span>
-                  <span className="sm:hidden">Connect MCP</span>
+                  <span className="sm:hidden">MCP</span>
                 </>
               )}
             </button>
@@ -315,7 +318,7 @@ export function TopCommandShell({
               disabled={resettingDemo}
               title="Reset demo state (restores 8 PM wave to 9/15, 10:30 PM wave to 4/15 & clean OTPs)"
               aria-label="Reset Demo"
-              className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-swiggy-border bg-white px-2.5 py-1.5 text-xs font-bold text-swiggy-ink-muted transition-colors hover:border-swiggy-orange/50 hover:bg-swiggy-cream hover:text-swiggy-ink disabled:opacity-50"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-swiggy-border bg-white px-2 py-1 sm:px-2.5 sm:py-1.5 text-xs font-bold text-swiggy-ink-muted transition-colors hover:border-swiggy-orange/50 hover:bg-swiggy-cream hover:text-swiggy-ink disabled:opacity-50"
             >
               <RotateCcw className={cn("h-3.5 w-3.5 shrink-0", resettingDemo && "animate-spin text-swiggy-orange")} />
               <span className="hidden xl:inline">Reset</span>
@@ -325,16 +328,16 @@ export function TopCommandShell({
               type="button"
               onClick={onOpenCart}
               className={cn(
-                "relative flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold transition-all",
+                "relative flex items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-xl px-2 py-1 sm:px-3 sm:py-1.5 text-xs font-bold transition-all",
                 cartCount > 0
                   ? "bg-swiggy-orange text-white shadow-orange-glow hover:bg-swiggy-orange-dark"
                   : "border border-swiggy-border bg-white text-swiggy-ink hover:border-swiggy-ink/30"
               )}
             >
-              <ShoppingBag className="h-4 w-4 shrink-0" />
-              <span>Cart</span>
+              <ShoppingBag className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span className="hidden sm:inline">Cart</span>
               {cartCount > 0 && (
-                <span className="flex items-center gap-1 rounded-md bg-white/20 px-1.5 py-0.5 font-mono text-[11px] font-bold">
+                <span className="flex items-center gap-1 rounded-md bg-white/20 px-1.5 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold">
                   {cartCount} • ₹{cartSubtotal}
                 </span>
               )}
@@ -356,7 +359,7 @@ export function TopCommandShell({
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
                 className={cn(
-                  "group relative flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs sm:text-[13px] font-bold transition-colors",
+                  "group relative flex shrink-0 items-center gap-1.5 sm:gap-2 border-b-2 px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 text-xs sm:text-[13px] font-bold transition-colors",
                   active
                     ? "border-swiggy-orange text-swiggy-orange-dark"
                     : "border-transparent text-swiggy-ink-muted hover:border-swiggy-border hover:text-swiggy-ink"

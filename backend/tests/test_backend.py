@@ -484,8 +484,48 @@ def test_demo_reset_restores_canonical_wave_and_order_state(isolated_client):
     night = next(w for w in waves_after if w["id"] == "wave-night-1030pm")
     assert dinner["orders_joined"] == 9
     assert dinner["current_fee_inr"] == 25
+    assert dinner["max_capacity"] == 15
     assert night["orders_joined"] == 4
     assert night["current_fee_inr"] == 25
+    assert night["max_capacity"] == 15
+
+
+def test_corridor_merge_and_reset_roundtrip(isolated_client):
+    client, _, _, _ = isolated_client
+
+    merge_resp = client.post(
+        "/api/campus/express/waves/wave-night-1030pm/corridor-merge",
+        json={"hall_id": "lbs"},
+    )
+    assert merge_resp.status_code == 200
+    mdata = merge_resp.json()
+    assert mdata["merged"] is True
+    assert mdata["already_merged"] is False
+    assert mdata["previous_orders"] == 4
+    assert mdata["new_orders"] == 11
+    assert mdata["previous_fee_inr"] == 25
+    assert mdata["new_fee_inr"] == 15
+    assert mdata["worst_case_stop1_temp_c"] >= 62.0
+    assert mdata["wave"]["corridor_merged"] is True
+    assert mdata["wave"]["corridor_partner_hall"] == "MMM"
+
+    # Idempotent repeat call does not double-count
+    repeat_resp = client.post(
+        "/api/campus/express/waves/wave-night-1030pm/corridor-merge",
+        json={"hall_id": "lbs"},
+    )
+    assert repeat_resp.status_code == 200
+    assert repeat_resp.json()["already_merged"] is True
+    assert repeat_resp.json()["new_orders"] == 11
+
+    # Demo reset restores 4/15 unmerged state cleanly
+    reset_resp = client.post("/api/demo/reset")
+    assert reset_resp.status_code == 200
+    waves_after = client.get("/api/campus/express/waves?hall_id=lbs").json()["waves"]
+    night_after = next(w for w in waves_after if w["id"] == "wave-night-1030pm")
+    assert night_after["orders_joined"] == 4
+    assert night_after["corridor_merged"] is False
+    assert night_after["current_fee_inr"] == 25
 
 
 def test_mcp_proxy_fallback_and_menu_caching(isolated_client):
