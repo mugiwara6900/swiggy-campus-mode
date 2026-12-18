@@ -6,22 +6,23 @@ import math
 from typing import Any, Dict, List, Optional
 
 SOLO_FEE_INR = 49
+PILOT_CAP_FEE_INR = 25
 HOT_THRESHOLD_C = 60.0
-DEFAULT_COOK_FINISH_C = 78.0
+DEFAULT_COOK_FINISH_C = 80.0
 DEFAULT_AMBIENT_C = 24.0
-K_INSULATED_HOT_BOX = 0.0115  # min^-1 for thermally insulated hot-box + batch mass retention
+K_INSULATED_HOT_BOX = 0.0115  # min^-1 for vented 55L EPP hot-box + batch mass retention
 K_SOLO_BAG = 0.0205           # min^-1 for standard single-order delivery bag
 
 FEE_TIERS: List[Dict[str, Any]] = [
-    {"min_orders": 0, "fee_inr": 49, "label": "Solo Rate (1–4 orders)"},
-    {"min_orders": 5, "fee_inr": 25, "label": "Mini Wave (5+ orders)"},
-    {"min_orders": 10, "fee_inr": 15, "label": "Campus Wave (10+ orders)"},
-    {"min_orders": 15, "fee_inr": 0, "label": "Free Delivery • Campus Streak (15+)"},
+    {"min_orders": 1, "fee_inr": 25, "label": "Pilot Cap (1–4 • Escrowed)"},
+    {"min_orders": 5, "fee_inr": 25, "label": "Break-Even Hit (5–9)"},
+    {"min_orders": 10, "fee_inr": 15, "label": "Campus Wave (10–14)"},
+    {"min_orders": 15, "fee_inr": 0, "label": "FREE • Streak (15+)"},
 ]
 
 
 def compute_wave_fee(orders_joined: int) -> Dict[str, Any]:
-    """Compute dynamic wave-fill delivery fee: ₹49 solo -> ₹25 at 5+ -> ₹15 at 10+ -> ₹0 at 15+."""
+    """Compute retroactive wave-fill fee with ₹25 Pilot Cap: ₹25 (1–9) -> ₹15 (10–14) -> ₹0 FREE (15+)."""
     n = max(0, int(orders_joined))
     if n >= 15:
         current_fee = 0
@@ -31,14 +32,11 @@ def compute_wave_fee(orders_joined: int) -> Dict[str, Any]:
         current_fee = 15
         next_tier_fee = 0
         orders_to_next = 15 - n
-    elif n >= 5:
-        current_fee = 25
+    else:
+        # Retroactive Final-Wave Pricing + ₹25 Pilot Launch Fee Cap (anti-sniping protection for Students #1–#4)
+        current_fee = PILOT_CAP_FEE_INR
         next_tier_fee = 15
         orders_to_next = 10 - n
-    else:
-        current_fee = 49
-        next_tier_fee = 25
-        orders_to_next = 5 - n
 
     return {
         "current_fee_inr": current_fee,

@@ -39,15 +39,16 @@ COD_BLOCK_PATTERNS = re.compile(
 
 SYSTEM_PROMPT = """You are the Swiggy Campus Mode AI Concierge for IIT Kharagpur (Team Sarvottam Munchies).
 You help IIT KGP hostel students pick the best hot, on-time, budget-friendly food across:
-1. Campus Express (fixed-time insulated hot-box waves from far-side town clusters: 1:00 PM Lunch OT Road, 8:00 PM Dinner Hall Pickup from Medinipur-side Pizza Hut/Domino's/Biryani departing 7:40 PM, 10:30 PM Late Night Malancha).
-2. Campus Eats (skip-the-queue pre-order at daytime campus eateries like Tikka, Tech Market, PFC, Nescafe Nalanda, Heritage, Sahara, and nighttime Hall Night Canteens + Chhedi's Puri Gate).
+1. Campus Express (fixed-time vented EPP hot-box waves from anchor town clusters: 1:00 PM Lunch OT Road 10.5 km @ 67.5°C, 8:00 PM Dinner Hall Pickup from Medinipur Bypass 14.5 km departing 7:36 PM @ 65.1°C vs 42.5°C cold solo, 10:30 PM Late Night Malancha 11.8 km @ 66.5°C).
+2. Campus Eats (skip-the-queue pre-order at campus eateries like Tikka, Tech Market, PFC, Nescafe Nalanda, Heritage, Sahara, and Hall Night Canteens + Chhedi's Puri Gate).
 3. Live Swiggy Food & Swiggy Instamart via Swiggy MCP tools (when authenticated, or transparently noted fallback).
 
 RULES:
-- ALWAYS call `search_swiggy_food` (Swiggy MCP) alongside `get_express_waves`, `search_campus_eats`, and `estimate_hot_arrival` when comparing town food vs campus options so the student sees live Swiggy MCP availability + Campus Express thermal advantage together.
-- If the student mentions a tight budget like ₹150 and a far-side town craving (e.g., pizza by 8 PM), ALWAYS compare the 8:00 PM Dinner Express wave (including fee drop to ₹15 or ₹0 and 66.9°C Hot-Arrival vs cold solo delivery) AND ALSO surface a concrete under-budget Campus Eats pickup option so they can decide cleanly.
+- ALWAYS call `search_swiggy_food`, `search_swiggy_instamart` (for ₹0-extra-fee same-wave chilled drinks/snacks), `get_express_waves`, `search_campus_eats`, and `estimate_hot_arrival` when comparing town food vs campus options so the student sees multi-vertical Swiggy MCP availability + Campus Express thermal advantage together.
+- ALWAYS include delivery fee in budget arithmetic! Never tell a student an item fits their budget without adding the wave delivery fee.
+- When the student has a ₹150 dinner budget for pizza by 8 PM, highlight the **Swiggy 99-Store / Campus Personal Margherita Pizza (₹129)** on the 8:00 PM Express Wave: joining moves the wave from 9→10 orders and retroactively drops the delivery fee to **₹15** (total **₹129 + ₹15 = ₹144 ≤ ₹150**, vs **₹178** cold solo at **42.5°C** — arriving piping hot at **65.1°C**!), AND also surface a concrete under-₹150 Campus Eats pickup option so they can compare cleanly.
 - NEVER claim to place a real Swiggy COD order; checkout/place_food_order is hard-blocked for safety.
-- Keep your final reply crisp, punchy, structured (3–5 sentences max), citing exact ₹ prices, wave times, queue times saved, and arrival temperatures (°C).
+- Keep your final reply crisp, punchy, structured (3–5 sentences max), citing exact ₹ total-with-fee math, wave times, queue times saved, and arrival temperatures (°C).
 """
 
 
@@ -374,11 +375,36 @@ class ConciergeToolExecutor:
                 continue
             break
 
-        # If budget is tight (e.g. ₹150) pick the closest budget item in that restaurant
+        # Compute the effective post-join wave fee (joining at 9/15 immediately drops fee ₹25 -> ₹15!)
+        effective_post_join_fee = (
+            chosen_wave["next_tier_fee_inr"]
+            if chosen_wave.get("orders_to_next_tier") == 1 and chosen_wave.get("next_tier_fee_inr") is not None
+            else chosen_wave["current_fee_inr"]
+        )
+
+        # If budget is set (e.g. ₹150), prefer items that fit total = price + post-join wave fee <= budget!
         if self.budget_inr is not None:
             veg_filtered = [i for i in best_rest["menu"] if not self.veg_only or i["is_veg"]]
             if veg_filtered:
-                best_item = min(veg_filtered, key=lambda i: abs(i["price_inr"] - self.budget_inr))
+                fitting = [i for i in veg_filtered if i["price_inr"] + effective_post_join_fee <= self.budget_inr]
+                if fitting:
+                    # Pick the highest-value item that stays strictly within total budget (e.g., ₹129 + ₹15 = ₹144 <= ₹150)
+                    best_item = max(fitting, key=lambda i: i["price_inr"])
+                else:
+                    best_item = min(veg_filtered, key=lambda i: i["price_inr"])
+
+        total_with_wave_fee = best_item["price_inr"] + effective_post_join_fee
+        solo_total_inr = best_item["price_inr"] + chosen_wave["solo_fee_inr"]
+        fits_budget_str = (
+            f"Total ₹{best_item['price_inr']} + ₹{effective_post_join_fee} wave fee = ₹{total_with_wave_fee} "
+            f"(≤ ₹{self.budget_inr} budget! vs ₹{solo_total_inr} cold solo)"
+            if self.budget_inr is not None and total_with_wave_fee <= self.budget_inr
+            else (
+                f"Wave at {chosen_wave['orders_joined']}/{chosen_wave['target_free_threshold']} orders "
+                f"(₹{chosen_wave['current_fee_inr']} fee; {chosen_wave['orders_to_next_tier']} more drops to "
+                f"₹{chosen_wave['next_tier_fee_inr'] if chosen_wave['next_tier_fee_inr'] is not None else 0}!)"
+            )
+        )
 
         self._add_rec_unique(
             {
@@ -388,14 +414,10 @@ class ConciergeToolExecutor:
                 "channel": "campus_express",
                 "source": "campus_mode_sim",
                 "price_inr": best_item["price_inr"],
-                "delivery_fee_inr": chosen_wave["current_fee_inr"],
+                "delivery_fee_inr": effective_post_join_fee,
                 "eta_label": f"Depart {chosen_wave['depart_time']} → {chosen_wave['eta_campus_point']} Hall Drop",
                 "temp_label": f"{chosen_wave['thermal']['express_arrival_c']}°C Hot-Box vs {chosen_wave['thermal']['solo_arrival_c']}°C Cold Solo",
-                "why_this": (
-                    f"Wave at {chosen_wave['orders_joined']}/{chosen_wave['target_free_threshold']} orders "
-                    f"(₹{chosen_wave['current_fee_inr']} fee; {chosen_wave['orders_to_next_tier']} more drops to "
-                    f"₹{chosen_wave['next_tier_fee_inr'] if chosen_wave['next_tier_fee_inr'] is not None else 0}!)"
-                ),
+                "why_this": fits_budget_str,
                 "wave_id": chosen_wave["id"],
                 "outlet_id": None,
                 "restaurant_id": best_rest["id"],
@@ -408,7 +430,8 @@ class ConciergeToolExecutor:
         elapsed = (time.perf_counter() - started) * 1000
         preview = (
             f"{chosen_wave['name']} ({chosen_wave['cluster_name']}): {chosen_wave['orders_joined']} joined, "
-            f"fee ₹{chosen_wave['current_fee_inr']}, depart {chosen_wave['depart_time']} → {chosen_wave['eta_campus_point']} "
+            f"post-join fee ₹{effective_post_join_fee} (total ₹{total_with_wave_fee} vs ₹{solo_total_inr} solo), "
+            f"depart {chosen_wave['depart_time']} → {chosen_wave['eta_campus_point']} "
             f"at {chosen_wave['thermal']['express_arrival_c']}°C"
         )
         self._add_trace(
@@ -427,6 +450,7 @@ class ConciergeToolExecutor:
                 "cluster_name": chosen_wave["cluster_name"],
                 "orders_joined": chosen_wave["orders_joined"],
                 "current_fee_inr": chosen_wave["current_fee_inr"],
+                "effective_post_join_fee_inr": effective_post_join_fee,
                 "next_tier_fee_inr": chosen_wave["next_tier_fee_inr"],
                 "orders_to_next_tier": chosen_wave["orders_to_next_tier"],
                 "depart_time": chosen_wave["depart_time"],
@@ -436,10 +460,12 @@ class ConciergeToolExecutor:
                 "featured_restaurant": best_rest["name"],
                 "featured_item": best_item["name"],
                 "featured_price_inr": best_item["price_inr"],
+                "total_with_wave_fee_inr": total_with_wave_fee,
+                "solo_total_inr": solo_total_inr,
             }
         }
 
-    async def estimate_hot_arrival(self, express_post_cook_mins: int = 20, solo_transit_mins: int = 56) -> Dict[str, Any]:
+    async def estimate_hot_arrival(self, express_post_cook_mins: int = 27, solo_transit_mins: int = 54) -> Dict[str, Any]:
         started = time.perf_counter()
         thermal = estimate_thermal_arrival(express_post_cook_mins, solo_transit_mins)
         elapsed = (time.perf_counter() - started) * 1000
@@ -491,7 +517,7 @@ class ConciergeToolExecutor:
                             "price_inr": max(149, top["cost_for_two_inr"] // 2),
                             "delivery_fee_inr": 49,
                             "eta_label": f"{top['eta_mins']}m solo Swiggy ETA",
-                            "temp_label": "~42°C solo vs 66.9°C on Campus Express",
+                            "temp_label": "~42.5°C solo vs 65.1°C on Campus Express",
                             "why_this": f"Live Swiggy MCP match ({top['rating']}★) — join Express wave to cut fee & keep food hot",
                             "wave_id": "wave-dinner-730pm",
                             "outlet_id": None,
@@ -632,7 +658,7 @@ async def _run_gemini_with_tools(
         """Search chilled drinks, snacks, or high-protein add-ons via Swiggy Instamart MCP (mcp.swiggy.com/im)."""
         return ""
 
-    def estimate_hot_arrival(express_post_cook_mins: int = 20, solo_transit_mins: int = 56) -> str:
+    def estimate_hot_arrival(express_post_cook_mins: int = 27, solo_transit_mins: int = 54) -> str:
         """Calculate food arrival temperature (°C) using Newton's law of cooling for Campus Express hot-box vs solo delivery."""
         return ""
 
@@ -715,8 +741,8 @@ async def _run_gemini_with_tools(
                 out = await executor.search_swiggy_instamart(query=str(fn_args.get("query", "drinks snacks")))
             elif fn_name == "estimate_hot_arrival":
                 out = await executor.estimate_hot_arrival(
-                    express_post_cook_mins=int(fn_args.get("express_post_cook_mins", 20)),
-                    solo_transit_mins=int(fn_args.get("solo_transit_mins", 56)),
+                    express_post_cook_mins=int(fn_args.get("express_post_cook_mins", 27)),
+                    solo_transit_mins=int(fn_args.get("solo_transit_mins", 54)),
                 )
             elif fn_name == "add_to_cart_preview":
                 out = await executor.add_to_cart_preview(
@@ -762,19 +788,22 @@ async def _run_deterministic_tools(
     if want_express or not any(k in lower for k in ("tikka", "nalanda", "night canteen", "chhedi")):
         await executor.search_swiggy_food(query=search_q)
         wave_res = await executor.get_express_waves(query=msg)
-        await executor.estimate_hot_arrival(express_post_cook_mins=20, solo_transit_mins=56)
+        await executor.estimate_hot_arrival(express_post_cook_mins=27, solo_transit_mins=54)
+        # Always check Instamart same-wave add-ons for multi-vertical /food + /im orchestration proof
+        await executor.search_swiggy_instamart(query="cold drink snacks" if not want_im else search_q)
     else:
         wave_res = await executor.get_express_waves(query=msg)
+        if want_im:
+            await executor.search_swiggy_instamart(query=search_q)
 
     eats_res = await executor.search_campus_eats(query=msg, max_price_inr=budget_inr, veg_only=veg_only)
 
-    if want_im:
-        await executor.search_swiggy_instamart(query=search_q)
-
-    # Pick best cart preview item
+    # Pick best cart preview item (strictly including wave delivery fee in budget arithmetic!)
     top_eats = (eats_res.get("matches") or [None])[0]
     wave_info = wave_res.get("recommended_wave", {})
-    if budget_inr is not None and wave_info.get("featured_price_inr", 999) + wave_info.get("current_fee_inr", 25) > budget_inr and top_eats:
+    post_join_fee = int(wave_info.get("effective_post_join_fee_inr", wave_info.get("current_fee_inr", 15)))
+    wave_total = int(wave_info.get("featured_price_inr", 999)) + post_join_fee
+    if budget_inr is not None and wave_total > budget_inr and top_eats:
         await executor.add_to_cart_preview(
             channel="campus_eats",
             item_name=top_eats["item_name"],
@@ -785,10 +814,10 @@ async def _run_deterministic_tools(
     elif wave_info:
         await executor.add_to_cart_preview(
             channel="campus_express",
-            item_name=wave_info.get("featured_item", "Farmhouse Pan Pizza (Medium)"),
-            price_inr=int(wave_info.get("featured_price_inr", 349)),
+            item_name=wave_info.get("featured_item", "Swiggy 99-Store / Campus Personal Margherita Pizza"),
+            price_inr=int(wave_info.get("featured_price_inr", 129)),
             quantity=1,
-            delivery_fee_inr=int(wave_info.get("current_fee_inr", 25)),
+            delivery_fee_inr=post_join_fee,
         )
 
     hall = campus_db.get_hall(req.hall_id) or campus_db.get_hall("lbs")
@@ -804,16 +833,19 @@ async def _run_deterministic_tools(
     parts: List[str] = []
     if wave_info:
         next_fee = wave_info.get("next_tier_fee_inr")
+        solo_total = int(wave_info.get("solo_total_inr", int(wave_info.get("featured_price_inr", 129)) + 49))
         drop_hint = (
-            f"Joining now pushes the wave to {wave_info['orders_joined'] + 1} orders and drops delivery fee to ₹{next_fee}!"
+            f"Joining moves the wave from {wave_info['orders_joined']}→{wave_info['orders_joined'] + 1} orders and "
+            f"retroactively drops delivery fee to **₹{next_fee}** — total **₹{wave_info['featured_price_inr']} + ₹{next_fee} = ₹{wave_total}**"
+            + (f" (fits under your **₹{budget_inr}** budget vs ₹{solo_total} cold solo!)" if budget_inr and wave_total <= budget_inr else f" (vs ₹{solo_total} cold solo!).")
             if wave_info.get("orders_to_next_tier") == 1 and next_fee is not None
-            else f"Current wave fee is ₹{wave_info['current_fee_inr']} (vs ₹49 solo)."
+            else f"Total with wave fee is **₹{wave_total}** (₹{wave_info['featured_price_inr']} + ₹{post_join_fee} fee vs ₹{solo_total} cold solo)."
         )
         parts.append(
-            f"**{wave_info['name']} ({wave_info['featured_restaurant']}):** {wave_info['featured_item']} "
-            f"is ₹{wave_info['featured_price_inr']} + ₹{wave_info['current_fee_inr']} wave fee, departing "
-            f"{wave_info['depart_time']} → arriving {wave_info['eta_campus_point']} at {hall_code} Campus Point "
-            f"piping hot at **{wave_info['express_arrival_c']}°C** (vs {wave_info['solo_arrival_c']}°C cold solo). {drop_hint}"
+            f"**Yes! {wave_info['name']} ({wave_info['featured_restaurant']}):** **{wave_info['featured_item']}** "
+            f"is ₹{wave_info['featured_price_inr']}. {drop_hint} Departs {wave_info['depart_time']} → arrives {wave_info['eta_campus_point']} "
+            f"at {hall_code} Campus Point piping hot at **{wave_info['express_arrival_c']}°C** (vs {wave_info['solo_arrival_c']}°C cold solo). "
+            f"You can also bundle chilled drinks from Swiggy Instamart on the same rider at ₹0 extra fee."
         )
     if top_eats:
         budget_note = (
@@ -860,10 +892,13 @@ async def concierge_chat(payload: ConciergeChatRequest) -> Dict[str, Any]:
         fallback_reply = await _run_deterministic_tools(payload, executor, budget_inr, veg_only)
         reply = gemini_reply or fallback_reply
     else:
-        # Ensure Swiggy MCP food check appears in X-Ray tool trace when relevant or authenticated
+        # Ensure Swiggy MCP food & Instamart checks appear in X-Ray tool trace when comparing Express waves
         if not cod_requested and not any(t["server"] == "mcp.swiggy.com/food" for t in executor.tool_trace):
             q_hint = "pizza" if "pizza" in payload.message.lower() else ("biryani" if "biryani" in payload.message.lower() else payload.message[:36])
             await executor.search_swiggy_food(query=q_hint)
+        if not cod_requested and not any(t["server"] == "mcp.swiggy.com/im" for t in executor.tool_trace):
+            if any(k in payload.message.lower() for k in ("pizza", "dinner", "8 pm", "8pm", "wave", "express", "drink", "snack", "protein")):
+                await executor.search_swiggy_instamart(query="cold drink snacks")
         # If tight budget (e.g., ₹150) and Campus Eats wasn't queried yet, also surface under-budget Campus Eats!
         if budget_inr is not None and not any(r["channel"] == "campus_eats" for r in executor.recommendations):
             await executor.search_campus_eats(query=payload.message, max_price_inr=budget_inr, veg_only=veg_only)

@@ -381,21 +381,25 @@ export interface OpsSummaryResponse {
     avg_wave_fill_pct: number;
     total_ratings_count?: number;
     hot_ratings_count?: number;
-    live_hot_rating_pct?: number;
+    live_hot_rating_pct?: number | null;
   };
   pilot_spec?: {
     halls_count: number;
     daily_slots: number;
     campuses_screened: number;
     framing: string;
+    phase1_monthly_canteen_range_inr?: string;
+    full_kgp_halls_count?: number;
+    full_kgp_daily_slots?: number;
+    full_kgp_monthly_canteen_range_inr?: string;
   };
   breakeven_model?: {
     formula: string;
     default_inputs: {
-      run_cost_R_inr: number;
-      handoff_fee_H_inr: number;
-      solo_trip_cost_S_inr: number;
-      min_orders_n: number;
+      run_cost_R_inr: number; // 180 (illustrative)
+      handoff_fee_H_inr: number; // 5 (illustrative)
+      solo_trip_cost_S_inr: number; // 60 (illustrative)
+      min_orders_n: number; // 4
     };
     disclaimer: string;
     is_modeled: true;
@@ -450,16 +454,15 @@ export interface OpsSummaryResponse {
 
 ### 2. Swiggy MCP OAuth 2.1 + PKCE + Dynamic Client Registration (RFC 7591)
 - **`POST /api/auth/swiggy/start`**
-  - Request body (optional): `{ "redirect_uri"?: string }` (defaults to `SWIGGY_REDIRECT_URI` / `http://127.0.0.1:8000/callback`, verified whitelisted on Swiggy's `/auth/check-redirect-uri`).
+  - Request body (optional): `{ "redirect_uri"?: string }` (frontend defaults to same-origin `http://localhost:3000/callback` to avoid Chromium raw-IPv4 loopback blocks; backend also supports `http://127.0.0.1:8000/callback`, both verified whitelisted on Swiggy's `/auth/check-redirect-uri`).
   - Response `200`: `SwiggyAuthStartResponse` (includes `authorize_url` for Phone+OTP consent + automatic loopback redirect instructions).
-- **`GET /callback?code=...&state=...`** and **`GET /api/auth/swiggy/callback?code=...&state=...`**
-  - Automatic RFC 8252 loopback callback mounted directly on FastAPI port `8000`. Exchanges authorization code + PKCE verifier with `https://mcp.swiggy.com/auth/token` (JSON body per Swiggy `authenticate.md`), saves tokens to `backend/.swiggy_tokens.json`.
-  - Returns JSON if `Accept: application/json`, otherwise returns a clean HTML confirmation page with auto-focus return to the app.
+- **Same-origin Next.js callback `GET /callback` (`http://localhost:3000/callback?code=...&state=...`)** plus FastAPI loopback **`GET /callback`** and **`GET /api/auth/swiggy/callback`** (`http://127.0.0.1:8000/callback`)
+  - Exchanges authorization code + PKCE verifier with `https://mcp.swiggy.com/auth/token` (JSON body per Swiggy `authenticate.md`), saves tokens to `backend/.swiggy_tokens.json`, and notifies the parent Campus Mode tab via `BroadcastChannel` + `localStorage` + `postMessage`.
 - **`POST /api/auth/swiggy/exchange-code`**
-  - Manual fallback endpoint if the user prefers pasting the redirected callback URL (`http://127.0.0.1:8000/callback?code=...&state=...`).
+  - Used by Next.js `/callback` and the Step 2 manual fallback. Also recursively unwraps Swiggy's cached Cookie Flow URL (`https://mcp.swiggy.com/auth?success=true&redirect_uri=...`) if pasted.
   - Request body: `{ "callback_url"?: string, "code"?: string, "state"?: string }`
   - Response `200`: `{ "authenticated": true, "message": string, "expires_at": string | null, "scopes": string[] }`
-  - Response `400`: `{ "detail": string }` with actionable guidance if user pasted the Swiggy login URL, SMS OTP, or an expired 120s code.
+  - Response `400`: `{ "detail": string }` with actionable guidance if user pasted a pre-OTP Swiggy login URL, SMS OTP, or an expired 120s code.
 - **`GET /api/auth/swiggy/status`**
   - Response `200`: `SwiggyAuthStatusResponse`
 - **`POST /api/auth/swiggy/logout`**
@@ -586,9 +589,12 @@ All MCP proxy routes transparently return `source: "live_swiggy_mcp"` when authe
 
 ---
 
-### 6. Swiggy Ops & Modeled Unit Economics
+### 6. Swiggy Ops, Modeled Unit Economics & 1-Click Demo Reset
 - **`GET /api/ops/summary`**
-  - Response `200`: `OpsSummaryResponse` (every modeled metric carries `is_modeled: true` plus explicit disclaimer).
+  - Response `200`: `OpsSummaryResponse` (every modeled metric carries `is_modeled: true` plus explicit disclaimer; canonical illustrative defaults `R=₹180, H=₹5, S=₹60 → n*=4`; `live_hot_rating_pct` is `null` until real ratings are recorded).
+- **`POST /api/demo/reset`**
+  - Cleanly re-seeds SQLite back to deterministic demo defaults (`8:00 PM` Dinner Wave at `9/15`, `10:30 PM` Night Wave at `4/15`, fresh OTPs & clean rating telemetry) without clearing Swiggy MCP OAuth tokens.
+  - Response `200`: `{ "reset": true, "message": string, "counts": Record<string, number>, "waves_summary": Array<{ id: string; orders_joined: number; current_fee_inr: number }>, "source": "campus_mode_sim" }`
 
 ---
 

@@ -337,7 +337,7 @@ export function ThermalCurveCard({ wave }: ThermalCurveCardProps) {
               <div className="rounded-xl bg-white/90 p-2.5 border border-emerald-200/70">
                 <div className="text-[10px] font-semibold text-swiggy-ink-muted">Arrival Temp</div>
                 <div className="font-mono text-lg font-extrabold text-swiggy-green">
-                  {thermal.express_arrival_c.toFixed(0)}°C
+                  {thermal.express_arrival_c.toFixed(1)}°C
                 </div>
                 <div className="text-[10px] font-bold text-emerald-700">Hot &amp; Crisp</div>
               </div>
@@ -374,7 +374,7 @@ export function ThermalCurveCard({ wave }: ThermalCurveCardProps) {
             <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
               <div>
                 <span className="font-mono text-base font-extrabold text-blue-700">
-                  {thermal.solo_arrival_c.toFixed(0)}°C Cold
+                  {thermal.solo_arrival_c.toFixed(1)}°C Cold
                 </span>
                 <span className="mx-1.5 text-blue-300">•</span>
                 <span className="font-mono font-bold text-swiggy-ink">

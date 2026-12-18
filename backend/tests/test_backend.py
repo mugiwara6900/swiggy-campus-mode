@@ -85,6 +85,15 @@ def test_parse_callback_input_supports_url_and_direct_code():
     assert code2 == "direct_456"
     assert state2 == "st_xyz"
 
+    # Swiggy cached Cookie Flow URL with nested redirect_uri containing ?code=...&state=...
+    cookie_flow_url = (
+        "https://mcp.swiggy.com/auth?success=true&redirect_uri="
+        "http%3A%2F%2Flocalhost%3A3000%2Fcallback%3Fcode%3Dnested_opaque_789%26state%3Dst_nested"
+    )
+    code3, state3 = parse_callback_input(callback_url=cookie_flow_url)
+    assert code3 == "nested_opaque_789"
+    assert state3 == "st_nested"
+
     with pytest.raises(ValueError, match="Swiggy login URL"):
         parse_callback_input(callback_url="https://mcp.swiggy.com/auth?response_type=code&client_id=swiggy-mcp")
 
@@ -173,6 +182,18 @@ def test_root_callback_route_and_json_token_exchange(isolated_client, monkeypatc
     assert captured_token_req["json"]["redirect_uri"] == "http://127.0.0.1:8000/callback"
     assert isolated_auth.is_authenticated() is True
 
+    # Also verify same-origin Next.js localhost:3000/callback start + exchange-code flow
+    start_3000 = client.post("/api/auth/swiggy/start", json={"redirect_uri": "http://localhost:3000/callback"})
+    assert start_3000.status_code == 200
+    s3000 = start_3000.json()
+    assert s3000["redirect_uri"] == "http://localhost:3000/callback"
+    ex_resp = client.post(
+        "/api/auth/swiggy/exchange-code",
+        json={"code": "opaque_3000_code", "state": s3000["state"]},
+    )
+    assert ex_resp.status_code == 200
+    assert captured_token_req["json"]["redirect_uri"] == "http://localhost:3000/callback"
+
 
 # --- 2. Hard Safety Guard & MCP Protocol Tests ---
 @pytest.mark.parametrize("tool_name", ["place_food_order", "checkout", "confirm_order", " PLACE_FOOD_ORDER "])
@@ -244,8 +265,9 @@ def test_mcp_session_id_and_429_retry(tmp_path: Path, monkeypatch: pytest.Monkey
 
 # --- 3. Wave Fee Drop & Newton Thermal Physics Tests ---
 def test_wave_fill_fee_drop_tiers():
-    assert compute_wave_fee(1)["current_fee_inr"] == 49
-    assert compute_wave_fee(4)["current_fee_inr"] == 49
+    # Retroactive ₹25 Pilot Launch Fee Cap protects Students #1–#4 from anti-sniping ₹49 penalty
+    assert compute_wave_fee(1)["current_fee_inr"] == 25
+    assert compute_wave_fee(4)["current_fee_inr"] == 25
     assert compute_wave_fee(5)["current_fee_inr"] == 25
     assert compute_wave_fee(9)["current_fee_inr"] == 25
     assert compute_wave_fee(9)["orders_to_next_tier"] == 1
@@ -256,10 +278,11 @@ def test_wave_fill_fee_drop_tiers():
 
 
 def test_newton_cooling_thermal_estimator():
-    thermal = estimate_thermal_arrival(express_post_cook_mins=20, solo_transit_mins=56)
-    assert thermal["express_arrival_c"] >= 65.0
-    assert thermal["solo_arrival_c"] <= 45.0
-    assert thermal["temp_advantage_c"] >= 20.0
+    # Canonical 8:00 PM Medinipur Bypass physics: T_0=80°C, 27m post-cook vs 54m solo -> 65.1°C vs 42.5°C
+    thermal = estimate_thermal_arrival(express_post_cook_mins=27, solo_transit_mins=54)
+    assert thermal["express_arrival_c"] == 65.1
+    assert thermal["solo_arrival_c"] == 42.5
+    assert thermal["temp_advantage_c"] == 22.6
     assert thermal["hot_arrival_guaranteed"] is True
     assert "Hot-Arrival Guarantee" in thermal["guarantee_badge"]
     assert len(thermal["curve"]) >= 6
@@ -297,6 +320,12 @@ def test_halls_and_day_night_campus_eats(isolated_client):
     assert "Tikka Complex" in day_names
     assert "Nescafe — Nalanda Complex" in day_names
     assert "LLR Hall Night Canteen" not in day_names
+
+    evening_resp = client.get("/api/campus/eats?time_slot=evening&hall_id=lbs")
+    assert evening_resp.status_code == 200
+    evening_slots = [s["label"] for s in evening_resp.json()["break_slots"]]
+    assert any("PM" in lbl for lbl in evening_slots)
+    assert not any("11:00 AM" in lbl for lbl in evening_slots)
 
     night_resp = client.get("/api/campus/eats?time_slot=night&hall_id=lbs")
     assert night_resp.status_code == 200
@@ -421,7 +450,42 @@ def test_campus_eats_order_status_and_ops_summary(isolated_client):
     assert ops["is_modeled"] is True
     assert ops["modeled_pilot_kpis"]["is_modeled"] is True
     assert ops["pilot_spec"]["halls_count"] == 4
-    assert ops["breakeven_model"]["default_inputs"]["min_orders_n"] == 3
+    assert ops["breakeven_model"]["default_inputs"]["run_cost_R_inr"] == 180
+    assert ops["breakeven_model"]["default_inputs"]["handoff_fee_H_inr"] == 5
+    assert ops["breakeven_model"]["default_inputs"]["solo_trip_cost_S_inr"] == 60
+    assert ops["breakeven_model"]["default_inputs"]["min_orders_n"] == 4
+    assert ops["live_prototype_metrics"]["total_ratings_count"] == 0
+    assert ops["live_prototype_metrics"]["live_hot_rating_pct"] is None
+
+
+def test_demo_reset_restores_canonical_wave_and_order_state(isolated_client):
+    client, _, _, _ = isolated_client
+
+    # Mutate dinner wave from 9 -> 10
+    join_resp = client.post(
+        "/api/campus/express/waves/wave-dinner-730pm/join",
+        json={
+            "hall_id": "lbs",
+            "student_name": "Demo Test",
+            "student_roll": "22CS10001",
+            "items": [{"item_id": "ph-0", "name": "Swiggy 99-Store / Campus Personal Margherita Pizza", "quantity": 1, "price_inr": 129}],
+            "instamart_addons": [],
+        },
+    )
+    assert join_resp.status_code == 201
+    assert join_resp.json()["updated_wave"]["orders_joined"] == 10
+
+    # Reset demo cleanly restores 9/15 Dinner & 4/15 Night
+    reset_resp = client.post("/api/demo/reset")
+    assert reset_resp.status_code == 200
+    assert reset_resp.json()["reset"] is True
+    waves_after = client.get("/api/campus/express/waves?hall_id=lbs").json()["waves"]
+    dinner = next(w for w in waves_after if w["id"] == "wave-dinner-730pm")
+    night = next(w for w in waves_after if w["id"] == "wave-night-1030pm")
+    assert dinner["orders_joined"] == 9
+    assert dinner["current_fee_inr"] == 25
+    assert night["orders_joined"] == 4
+    assert night["current_fee_inr"] == 25
 
 
 def test_mcp_proxy_fallback_and_menu_caching(isolated_client):
@@ -476,12 +540,22 @@ def test_concierge_slide3_hero_prompt_and_cod_block(isolated_client, monkeypatch
     assert hero_resp.status_code == 200
     data = hero_resp.json()
     assert data["reply"]
-    assert len(data["tool_trace"]) >= 3
+    assert len(data["tool_trace"]) >= 4
+    servers = {t["server"] for t in data["tool_trace"]}
+    assert "mcp.swiggy.com/food" in servers
+    assert "mcp.swiggy.com/im" in servers
+    assert "campus_express" in servers
     channels = {r["channel"] for r in data["recommendations"]}
     assert "campus_express" in channels
     assert "campus_eats" in channels
+    # Slide 3 Hero math: ₹129 pizza + ₹15 post-join wave fee = ₹144 <= ₹150!
+    express_recs = [r for r in data["recommendations"] if r["channel"] == "campus_express"]
+    assert express_recs
+    assert express_recs[0]["price_inr"] == 129
+    assert express_recs[0]["price_inr"] + express_recs[0]["delivery_fee_inr"] == 144 <= 150
     assert any(r["channel"] == "campus_eats" and r["price_inr"] <= 150 for r in data["recommendations"])
     assert data["cart_preview"]["can_place_real_order"] is False
+    assert data["cart_preview"]["total_inr"] <= 150
 
     # Test COD safety block trace in Concierge
     cod_resp = client.post(

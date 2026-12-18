@@ -8,6 +8,7 @@ import {
   MapPin,
   Moon,
   PlugZap,
+  RotateCcw,
   ShoppingBag,
   Sparkles,
   Store,
@@ -37,6 +38,8 @@ interface TopCommandShellProps {
   onOpenCart: () => void;
   backendOffline: boolean;
   pendingConsoleOrders: number;
+  onResetDemo: () => void;
+  resettingDemo?: boolean;
 }
 
 const TIME_SLOTS: Array<{
@@ -97,6 +100,8 @@ export function TopCommandShell({
   onOpenCart,
   backendOffline,
   pendingConsoleOrders,
+  onResetDemo,
+  resettingDemo = false,
 }: TopCommandShellProps) {
   const [hallMenuOpen, setHallMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -302,6 +307,18 @@ export function TopCommandShell({
                   <span className="sm:hidden">Connect MCP</span>
                 </>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onResetDemo}
+              disabled={resettingDemo}
+              title="Reset demo state (restores 8 PM wave to 9/15, 10:30 PM wave to 4/15 & clean OTPs)"
+              aria-label="Reset Demo"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-swiggy-border bg-white px-2.5 py-1.5 text-xs font-bold text-swiggy-ink-muted transition-colors hover:border-swiggy-orange/50 hover:bg-swiggy-cream hover:text-swiggy-ink disabled:opacity-50"
+            >
+              <RotateCcw className={cn("h-3.5 w-3.5 shrink-0", resettingDemo && "animate-spin text-swiggy-orange")} />
+              <span className="hidden xl:inline">Reset</span>
             </button>
 
             <button

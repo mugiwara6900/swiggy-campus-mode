@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Clock,
   Footprints,
@@ -11,6 +11,7 @@ import {
   Sparkles,
   Star,
   Sun,
+  Sunset,
   Timer,
   Truck,
   Zap,
@@ -69,6 +70,13 @@ export function CampusEatsTab({
   const [vegOnly, setVegOnly] = useState(false);
 
   const isNight = timeSlot === "night";
+  const isEvening = timeSlot === "evening";
+
+  useEffect(() => {
+    if (breakSlots.length > 0 && !breakSlots.some((s) => s.label === selectedBreakSlot)) {
+      setSelectedBreakSlot(breakSlots[0].label);
+    }
+  }, [breakSlots, selectedBreakSlot]);
 
   const sortedOutlets = useMemo(() => {
     const list = [...outlets];
@@ -117,6 +125,11 @@ export function CampusEatsTab({
                     <Moon className="h-3.5 w-3.5" />
                     Hall Night Canteen Network (10 PM – 3 AM)
                   </>
+                ) : isEvening ? (
+                  <>
+                    <Sunset className="h-3.5 w-3.5 text-swiggy-orange" />
+                    Evening Campus Eats &amp; Dinner Pre-Order
+                  </>
                 ) : (
                   <>
                     <Sun className="h-3.5 w-3.5 text-swiggy-orange" />
@@ -134,14 +147,18 @@ export function CampusEatsTab({
             <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
               {isNight
                 ? "Iconic IIT KGP Hall Night Canteens — Zero Midnight Queues."
-                : "Skip the 22-minute class-break rush at Tikka, Tech Market & Nalanda."}
+                : isEvening
+                  ? "Skip the 7:30 PM evening rush at Tikka, PFC, Sahara & Chhedi's."
+                  : "Skip the 22-minute class-break rush at Tikka, Tech Market & Nalanda."}
             </h1>
             <p className={cn("text-sm leading-relaxed", isNight ? "text-slate-300" : "text-swiggy-ink-muted")}>
               {isNight
                 ? "LLR, Patel, Azad, Nehru, RP, HJB & Chhedi's brought online for the first time. Pre-order for instant counter pickup or bundle a ₹10 cross-hall runner drop to " +
                   hall.code +
                   " Hall."
-                : "Grubhub-style live queue bypass built for IIT KGP's 55-minute class schedule. Order during lecture, walk straight to the OTP shelf when the bell rings."}
+                : isEvening
+                  ? "Evening campus counters & early-open Chhedi's at ₹0 pickup fee. Pre-order before heading back from labs or society meets and grab hot food off the OTP shelf."
+                  : "Grubhub-style live queue bypass built for IIT KGP's 55-minute class schedule. Order during lecture, walk straight to the OTP shelf when the bell rings."}
             </p>
           </div>
 
@@ -180,7 +197,7 @@ export function CampusEatsTab({
           {!isNight ? (
             <div className="space-y-2">
               <div className="text-[11px] font-bold uppercase tracking-wider text-swiggy-ink-muted">
-                Select Class-Break Pre-Order Slot
+                {isEvening ? "Select Evening Pickup Slot" : "Select Class-Break Pre-Order Slot"}
               </div>
               <div className="flex flex-wrap gap-2">
                 {breakSlots.map((slot) => {
@@ -266,7 +283,7 @@ export function CampusEatsTab({
             )}
           >
             <Timer className="h-3.5 w-3.5 text-swiggy-orange" />
-            Fastest for {isNight ? "Midnight Pickup" : "Class Break"}
+            Fastest for {isNight ? "Midnight Pickup" : isEvening ? "Evening Pickup" : "Class Break"}
           </button>
           <button
             type="button"

@@ -20,6 +20,7 @@ import {
   fetchHalls,
   fetchHealth,
   fetchOpsSummary,
+  resetDemoState,
   searchInstamartMcp,
 } from "@/lib/api";
 import { MOCK_HALLS } from "@/lib/mockData";
@@ -46,7 +47,7 @@ import type {
 const DEFAULT_AUTH_STATUS: SwiggyAuthStatusResponse = {
   authenticated: false,
   client_registered: false,
-  redirect_uri: "http://localhost/callback",
+  redirect_uri: "http://localhost:3000/callback",
   expires_at: null,
   scopes: ["mcp:tools", "mcp:resources", "mcp:prompts"],
   session_ids: {},
@@ -90,6 +91,7 @@ export default function SwiggyCampusModePage() {
   } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [sessionRatings, setSessionRatings] = useState<PostPickupRating[]>([]);
+  const [resettingDemo, setResettingDemo] = useState<boolean>(false);
 
   const selectedHall = useMemo(
     () => halls.find((h) => h.id === selectedHallId) ?? halls[0] ?? MOCK_HALLS[0],
@@ -358,6 +360,26 @@ export default function SwiggyCampusModePage() {
     setInstamartCart([]);
   }
 
+  async function handleResetDemo() {
+    if (resettingDemo) return;
+    setResettingDemo(true);
+    try {
+      await resetDemoState();
+      setCartItems([]);
+      setInstamartCart([]);
+      setFeeDropBanner(null);
+      setPrefillOtp(null);
+      setSessionRatings([]);
+      setSelectedHallId("lbs");
+      setTimeSlot("evening");
+      setSelectedWaveId("wave-dinner-730pm");
+      await Promise.all([refreshMarketplace(), refreshConsoleAndOps()]);
+      showToast("Demo reset! 8 PM Dinner Wave restored to 9/15 & clean OTPs.");
+    } finally {
+      setResettingDemo(false);
+    }
+  }
+
   function handleOrderConfirmed(result: {
     order: CampusOrder;
     updatedWave?: ExpressWave;
@@ -432,6 +454,8 @@ export default function SwiggyCampusModePage() {
         onOpenCart={() => setCartOpen(true)}
         backendOffline={backendOffline}
         pendingConsoleOrders={pendingConsoleCount}
+        onResetDemo={handleResetDemo}
+        resettingDemo={resettingDemo}
       />
 
       {/* Main Content Container */}

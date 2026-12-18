@@ -68,7 +68,9 @@ export function SwiggyOpsTab({ opsData, sessionRatings }: SwiggyOpsTabProps) {
   const hotRatingsCount = sessionRatings.filter((r) => r.temp === "Hot").length;
   const backendRatingsTotal = live.total_ratings_count ?? 0;
   const liveHotPct =
-    backendRatingsTotal > 0 && live.live_hot_rating_pct !== undefined
+    backendRatingsTotal > 0 &&
+    live.live_hot_rating_pct !== undefined &&
+    live.live_hot_rating_pct !== null
       ? Math.round(live.live_hot_rating_pct)
       : sessionRatings.length > 0
         ? Math.round((hotRatingsCount / sessionRatings.length) * 100)
@@ -186,12 +188,12 @@ export function SwiggyOpsTab({ opsData, sessionRatings }: SwiggyOpsTabProps) {
           <div className="rounded-2xl border border-swiggy-border bg-white p-3.5">
             <div className="text-[11px] font-semibold text-swiggy-ink-muted">Student Hot SLA</div>
             <div className="mt-1 font-mono text-xl font-extrabold text-swiggy-ink">
-              {liveHotPct !== null ? `${liveHotPct}%` : "96.4%"}
+              {liveHotPct !== null ? `${liveHotPct}%` : "—"}
             </div>
             <div className="text-[10px] text-swiggy-ink-muted">
               {effectiveRatingsCount > 0
                 ? `${effectiveRatingsCount} live rating(s)`
-                : "Baseline target"}
+                : "0 rated yet • Rate in Tab 4"}
             </div>
           </div>
         </div>
@@ -240,13 +242,18 @@ export function SwiggyOpsTab({ opsData, sessionRatings }: SwiggyOpsTabProps) {
         </div>
 
         <div className="rounded-3xl border border-swiggy-border bg-white p-5 shadow-card">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-1.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-swiggy-orange-light text-swiggy-orange">
               <Thermometer className="h-4 w-4" />
             </span>
-            <span className="rounded-full bg-swiggy-green-light px-2 py-0.5 font-mono text-[10px] font-bold text-swiggy-green">
-              +{Math.round(pilot.avg_express_arrival_c - pilot.avg_solo_arrival_c)}°C
-            </span>
+            <div className="flex items-center gap-1">
+              <span className="rounded-full bg-swiggy-green-light px-2 py-0.5 font-mono text-[10px] font-bold text-swiggy-green">
+                +{(pilot.avg_express_arrival_c - pilot.avg_solo_arrival_c).toFixed(1)}°C
+              </span>
+              <span className="rounded-full bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-800 border border-amber-200">
+                MODELED
+              </span>
+            </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="font-mono text-3xl font-extrabold text-swiggy-ink">
@@ -260,7 +267,7 @@ export function SwiggyOpsTab({ opsData, sessionRatings }: SwiggyOpsTabProps) {
             On-Time Hot Arrival (≥60°C)
           </div>
           <p className="mt-1 text-[11px] text-swiggy-ink-muted">
-            Avg {pilot.avg_express_arrival_c}°C Express vs {pilot.avg_solo_arrival_c}°C solo baseline
+            8 PM Wave {pilot.avg_express_arrival_c.toFixed(1)}°C Express vs {pilot.avg_solo_arrival_c.toFixed(1)}°C solo
           </p>
         </div>
 
@@ -273,14 +280,17 @@ export function SwiggyOpsTab({ opsData, sessionRatings }: SwiggyOpsTabProps) {
               MODELED
             </span>
           </div>
-          <div className="mt-3 font-mono text-3xl font-extrabold text-swiggy-green">
-            {formatINR(pilot.monthly_canteen_handoff_revenue_inr)}
+          <div className="mt-3 font-mono text-2xl font-extrabold text-swiggy-green">
+            {pilotSpec.phase1_monthly_canteen_range_inr ?? "₹10.4k–₹13k/mo"}
           </div>
           <div className="mt-1 font-display text-xs font-bold text-swiggy-ink">
-            Monthly Canteen Partner Earnings
+            Phase 1 Canteen Earnings (4 Halls · 2 Slots)
           </div>
           <p className="mt-1 text-[11px] text-swiggy-ink-muted">
-            Zero locker capex • Hall canteens earn ₹5/parcel handoff fee
+            ₹5/drop • Full KGP (10 halls · 3 slots):{" "}
+            <strong className="font-mono text-swiggy-ink">
+              {pilotSpec.full_kgp_monthly_canteen_range_inr ?? "₹36.4k–₹42k/mo"}
+            </strong>
           </p>
         </div>
       </section>
@@ -558,8 +568,7 @@ export function SwiggyOpsTab({ opsData, sessionRatings }: SwiggyOpsTabProps) {
         <div className="flex items-start gap-2.5">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
           <div>
-            <strong>Prototype Simulation — reconcile costs with Swiggy disclosed financials.</strong>{" "}
-            {opsData.disclaimer}
+            <strong>Prototype Simulation:</strong> {opsData.disclaimer}
           </div>
         </div>
         <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-800">

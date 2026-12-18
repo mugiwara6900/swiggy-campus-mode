@@ -21,6 +21,8 @@ from pydantic import BaseModel
 from app.config import settings
 
 WHITELISTED_REDIRECT_URIS = [
+    "http://localhost:3000/callback",
+    "http://127.0.0.1:3000/callback",
     "http://127.0.0.1:8000/callback",
     "http://localhost:8000/callback",
     "http://localhost/callback",
@@ -72,10 +74,26 @@ def parse_callback_input(
         if not parsed_state and "state" in qs:
             parsed_state = qs["state"][0].strip()
 
+        # Swiggy's cached Cookie Flow redirects to:
+        # https://mcp.swiggy.com/auth?success=true&redirect_uri=<encoded callback URL containing ?code=...&state=...>
+        # Unwrap nested redirect_uri cleanly so pasting a stalled "Signed in · Swiggy" URL still extracts the code.
+        if not parsed_code and "redirect_uri" in qs:
+            nested_raw = qs["redirect_uri"][0].strip()
+            if nested_raw:
+                nested_qs = parse_qs(urlparse(nested_raw).query)
+                if "error" in nested_qs:
+                    err = nested_qs["error"][0]
+                    desc = nested_qs.get("error_description", [""])[0]
+                    raise ValueError(f"Swiggy OAuth returned an error: {err} {desc}".strip())
+                if "code" in nested_qs:
+                    parsed_code = nested_qs["code"][0].strip()
+                if not parsed_state and "state" in nested_qs:
+                    parsed_state = nested_qs["state"][0].strip()
+
         if not parsed_code:
             if parsed.hostname and "swiggy.com" in parsed.hostname.lower():
                 raise ValueError(
-                    "That is the Swiggy login URL (mcp.swiggy.com/auth), not the redirected callback URL. "
+                    "That is the Swiggy login URL (mcp.swiggy.com/auth) without an authorization code yet. "
                     "Complete Phone + OTP on Swiggy's tab — it will automatically redirect to "
                     f"{settings.swiggy_redirect_uri} and connect without manual copy-paste."
                 )
@@ -306,11 +324,12 @@ class SwiggyOAuthManager:
         }
         authorize_url = f"{meta['authorization_endpoint']}?{urlencode(params)}"
 
-        is_auto_loopback = ":8000" in target_redirect
+        is_auto_loopback = ":8000" in target_redirect or ":3000" in target_redirect
         instructions = (
             f"Complete Swiggy Phone + OTP in the opened tab. Swiggy will automatically redirect back to "
-            f"{target_redirect} and connect FastAPI — no manual copy-paste needed! "
-            "(Keep the tab fresh; if Swiggy ever says 'Invalid consent session', close it and click Launch Swiggy OAuth again.)"
+            f"{target_redirect} and connect automatically — no manual copy-paste needed! "
+            "(If an embedded IDE browser stalls on 'Signed in · Swiggy', click Copy Auth URL and open it in Chrome/Edge, "
+            "or paste the Signed-in URL directly into Step 2.)"
             if is_auto_loopback
             else (
                 "Complete Swiggy Phone + OTP in the browser. If the redirected localhost page cannot connect, "

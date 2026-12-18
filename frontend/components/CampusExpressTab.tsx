@@ -121,10 +121,11 @@ export function CampusExpressTab({
   function handleCopyWhatsAppInvite() {
     if (!activeWave) return;
     const needed = activeWave.orders_to_free_delivery;
+    const hotC = activeWave.thermal.express_arrival_c.toFixed(1);
     const msg =
       needed > 0
-        ? `🍕 ${hall.code} Hall Swiggy Campus Express (${activeWave.name}) is at ${activeWave.orders_joined}/${activeWave.target_free_threshold}! ${needed} more order${needed > 1 ? "s" : ""} before ${activeWave.cutoff_time} unlocks ₹0 FREE delivery on ${activeWave.cluster_name} — delivered 65°C HOT to ${hall.campus_point_name}!`
-        : `🎉 ${hall.code} Hall Swiggy Campus Express (${activeWave.name}) just unlocked ₹0 FREE delivery! Join before ${activeWave.cutoff_time} for 65°C HOT ${activeWave.cluster_name} drop at ${hall.campus_point_name}!`;
+        ? `🍕 ${hall.code} Hall Swiggy Campus Express (${activeWave.name}) is at ${activeWave.orders_joined}/${activeWave.target_free_threshold}! ${needed} more order${needed > 1 ? "s" : ""} before ${activeWave.cutoff_time} unlocks ₹0 FREE delivery on ${activeWave.cluster_name} — delivered ${hotC}°C HOT to ${hall.campus_point_name}!`
+        : `🎉 ${hall.code} Hall Swiggy Campus Express (${activeWave.name}) just unlocked ₹0 FREE delivery! Join before ${activeWave.cutoff_time} for ${hotC}°C HOT ${activeWave.cluster_name} drop at ${hall.campus_point_name}!`;
     navigator.clipboard.writeText(msg);
     setCopiedInvite(true);
     setTimeout(() => setCopiedInvite(false), 2400);
@@ -158,13 +159,17 @@ export function CampusExpressTab({
 
             <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-[34px] lg:leading-[1.15]">
               Far-side town favorites, delivered{" "}
-              <span className="text-swiggy-orange">65°C HOT</span> on schedule.
+              <span className="text-swiggy-orange">
+                {activeWave.thermal.express_arrival_c.toFixed(1)}°C HOT
+              </span>{" "}
+              on schedule.
             </h1>
 
             <p className="max-w-2xl text-sm text-slate-300 leading-relaxed">
-              Medinipur Pizza Hut, OT Road KFC &amp; Royal Biryani sit 12–24 km from IIT Kharagpur — solo orders cost ₹49 and arrive soggy at 43°C.{" "}
+              Medinipur Pizza Hut, OT Road KFC &amp; Royal Biryani sit 10.5–14.5 km from IIT Kharagpur — solo orders cost ₹49 and arrive cold at{" "}
+              {activeWave.thermal.solo_arrival_c.toFixed(1)}°C.{" "}
               <strong className="text-white">Campus Express</strong> syncs kitchen cook times with{" "}
-              <strong className="text-white">1 insulated hot-box rider</strong> to{" "}
+              <strong className="text-white">1 vented EPP hot-box rider</strong> to{" "}
               <span className="text-swiggy-orange font-semibold">{hall.campus_point_name}</span>.
             </p>
           </div>
@@ -172,11 +177,11 @@ export function CampusExpressTab({
           <div className="grid grid-cols-3 gap-2.5 lg:col-span-4">
             <div className="rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur-sm">
               <div className="font-mono text-xl font-extrabold text-swiggy-green">
-                {activeWave.thermal.express_arrival_c.toFixed(0)}°C
+                {activeWave.thermal.express_arrival_c.toFixed(1)}°C
               </div>
               <div className="mt-0.5 text-[11px] font-semibold text-white">Hot-Box Arrival</div>
               <div className="text-[10px] text-slate-400">
-                vs {activeWave.thermal.solo_arrival_c.toFixed(0)}°C Solo
+                vs {activeWave.thermal.solo_arrival_c.toFixed(1)}°C Solo
               </div>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur-sm">
@@ -297,11 +302,17 @@ export function CampusExpressTab({
                     <span className="text-[11px] text-swiggy-ink-muted">joined</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-[11px] text-swiggy-ink-muted line-through">
-                      {formatINR(wave.solo_fee_inr)}
-                    </span>
+                    {wave.current_fee_inr < wave.solo_fee_inr && (
+                      <span className="font-mono text-[11px] text-swiggy-ink-muted line-through">
+                        {formatINR(wave.solo_fee_inr)}
+                      </span>
+                    )}
                     <span className="rounded-md bg-swiggy-green-light px-2 py-0.5 font-mono text-xs font-extrabold text-swiggy-green">
-                      {wave.current_fee_inr === 0 ? "₹0 FREE" : `${formatINR(wave.current_fee_inr)} fee`}
+                      {wave.current_fee_inr === 0
+                        ? "₹0 FREE"
+                        : wave.orders_joined < 5
+                          ? `${formatINR(wave.current_fee_inr)} cap`
+                          : `${formatINR(wave.current_fee_inr)} fee`}
                     </span>
                   </div>
                 </div>
@@ -476,10 +487,10 @@ export function CampusExpressTab({
                 <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
                   <span className="inline-flex items-center gap-1 rounded-full bg-swiggy-green-light px-2.5 py-0.5 font-mono font-bold text-swiggy-green">
                     <Thermometer className="h-3 w-3" />
-                    Wave: {rest.express_arrival_c.toFixed(0)}°C ({rest.express_post_cook_mins}m)
+                    Wave: {rest.express_arrival_c.toFixed(1)}°C ({rest.express_post_cook_mins}m)
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-swiggy-cold-light px-2 py-0.5 font-mono font-semibold text-blue-700">
-                    Solo: {rest.solo_arrival_c.toFixed(0)}°C ({rest.solo_eta_mins}m)
+                    Solo: {rest.solo_arrival_c.toFixed(1)}°C ({rest.solo_eta_mins}m)
                   </span>
                 </div>
 
@@ -586,7 +597,7 @@ export function CampusExpressTab({
               Add Chilled Drinks &amp; Snacks to the Same {activeWave.name} Hot-Box Rider
             </h3>
             <p className="text-xs text-swiggy-ink-muted">
-              Dual-compartment insulated sleeve keeps drinks chilled while your pizza/biryani stays 65°C hot.
+              Dual-compartment insulated sleeve keeps drinks chilled while your pizza/biryani stays {activeWave.thermal.express_arrival_c.toFixed(1)}°C hot.
             </p>
           </div>
         </div>

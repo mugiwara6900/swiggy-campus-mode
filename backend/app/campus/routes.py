@@ -17,7 +17,7 @@ from app.campus.models import (
     VerifyOtpRequest,
     WaveArriveRequest,
 )
-from app.campus.seed import BREAK_SLOTS, INSTAMART_WAVE_ADDONS
+from app.campus.seed import BREAK_SLOTS, EVENING_SLOTS, INSTAMART_WAVE_ADDONS, seed_database
 
 router = APIRouter(tags=["Campus Mode"])
 
@@ -37,11 +37,12 @@ async def get_campus_eats(
     hall_id: Optional[str] = Query(default="lbs"),
 ) -> Dict[str, Any]:
     outlets = campus_db.list_campus_eats(time_slot=time_slot, hall_id=hall_id)
+    slots = EVENING_SLOTS if time_slot == "evening" else BREAK_SLOTS
     return {
         "time_slot": time_slot,
         "hall_id": (hall_id or "lbs").lower(),
         "outlets": outlets,
-        "break_slots": BREAK_SLOTS,
+        "break_slots": slots,
         "instamart_addons": INSTAMART_WAVE_ADDONS,
         "source": "campus_mode_sim",
     }
@@ -178,6 +179,24 @@ async def rate_handoff_experience(payload: HandoffRatingRequest) -> Dict[str, An
     return {**result, "source": "campus_mode_sim"}
 
 
+@router.post("/api/demo/reset")
+async def reset_demo_state() -> Dict[str, Any]:
+    """1-Click Demo Reset: cleanly re-seed SQLite waves (9/15 Dinner, 4/15 Night), OTPs & telemetry without clearing OAuth tokens."""
+    seed_database(campus_db, force=True)
+    counts = campus_db.counts()
+    waves = campus_db.list_express_waves(hall_id="lbs")
+    return {
+        "reset": True,
+        "message": "Demo state reset cleanly: 8 PM Dinner Wave at 9/15, 10:30 PM Night Wave at 4/15, fresh OTPs & telemetry.",
+        "counts": counts,
+        "waves_summary": [
+            {"id": w["id"], "orders_joined": w["orders_joined"], "current_fee_inr": w["current_fee_inr"]}
+            for w in waves
+        ],
+        "source": "campus_mode_sim",
+    }
+
+
 @router.get("/api/ops/summary")
 async def get_ops_summary() -> Dict[str, Any]:
     waves = campus_db.list_express_waves(hall_id="lbs")
@@ -189,7 +208,7 @@ async def get_ops_summary() -> Dict[str, Any]:
     live_canteen_earnings = sum(o["handoff_fee_inr"] for o in all_orders if o["status"] == "handed_off")
     rated_orders = [o for o in all_orders if o.get("rating_temp")]
     hot_ratings_count = sum(1 for o in rated_orders if o.get("rating_temp") == "hot")
-    live_hot_rating_pct = round((hot_ratings_count / len(rated_orders)) * 100.0, 1) if rated_orders else 100.0
+    live_hot_rating_pct = round((hot_ratings_count / len(rated_orders)) * 100.0, 1) if rated_orders else None
 
     wave_breakdown = []
     fill_pcts = []
@@ -214,12 +233,11 @@ async def get_ops_summary() -> Dict[str, Any]:
         )
 
     avg_fill_pct = round(sum(fill_pcts) / max(1, len(fill_pcts)), 1)
-    avg_express_c = round(
-        sum(w["thermal"]["express_arrival_c"] for w in waves) / max(1, len(waves)), 1
-    )
-    avg_solo_c = round(
-        sum(w["thermal"]["solo_arrival_c"] for w in waves) / max(1, len(waves)), 1
-    )
+    dinner_wave = next((w for w in waves if w["id"] == "wave-dinner-730pm"), waves[0])
+    hero_express_c = dinner_wave["thermal"]["express_arrival_c"]
+    hero_solo_c = dinner_wave["thermal"]["solo_arrival_c"]
+    hero_express_mins = dinner_wave["thermal"]["express_post_cook_mins"]
+    hero_solo_mins = dinner_wave["thermal"]["solo_transit_mins"]
     rider_trips_saved_pct = round(
         ((total_joined_across_waves - len(waves)) / max(1, total_joined_across_waves)) * 100.0, 1
     )
@@ -228,7 +246,7 @@ async def get_ops_summary() -> Dict[str, Any]:
         "is_modeled": True,
         "source": "campus_mode_sim",
         "disclaimer": (
-            "Prototype Simulation — modeled IIT Kharagpur pilot economics; reconcile delivery & hub "
+            "Modeled IIT Kharagpur pilot economics (R=₹180, H=₹5, S=₹60 illustrative) — reconcile delivery & hub "
             "operating costs with Swiggy disclosed financials before production rollout."
         ),
         "live_prototype_metrics": {
@@ -247,62 +265,67 @@ async def get_ops_summary() -> Dict[str, Any]:
             "daily_slots": 2,
             "campuses_screened": 50,
             "framing": "Extends Swiggy Eco Saver with fixed departures + shared hall Campus Points",
+            "phase1_monthly_canteen_range_inr": "₹10.4k–₹13k/mo",
+            "full_kgp_halls_count": 10,
+            "full_kgp_daily_slots": 3,
+            "full_kgp_monthly_canteen_range_inr": "₹36.4k–₹42k/mo",
         },
         "breakeven_model": {
             "formula": "Smallest integer n where R/n + H < S",
             "default_inputs": {
-                "run_cost_R_inr": 160,
+                "run_cost_R_inr": 180,
                 "handoff_fee_H_inr": 5,
-                "solo_trip_cost_S_inr": 64,
-                "min_orders_n": 3,
+                "solo_trip_cost_S_inr": 60,
+                "min_orders_n": 4,
             },
-            "disclaimer": "Illustrative route inputs — replace with Swiggy disclosures / local quotes",
+            "disclaimer": "Illustrative route inputs (R=₹180, H=₹5, S=₹60) — replace with Swiggy disclosures / local quotes",
             "is_modeled": True,
         },
         "modeled_pilot_kpis": {
             "is_modeled": True,
-            "campus_name": "IIT Kharagpur (10 Active Halls)",
+            "campus_name": "Phase 1: 4 KGP Pilot Halls (2 Slots) → Full KGP: 10 Core Halls",
             "addressable_students": 16000,
             "avg_wave_fill_pct": max(avg_fill_pct, 74.0),
             "rider_trips_saved_pct": max(rider_trips_saved_pct, 88.5),
             "rider_trips_saved_daily": 246,
             "on_time_hot_pct": 94.2,
             "solo_baseline_hot_pct": 31.0,
-            "avg_express_arrival_c": avg_express_c,
-            "avg_solo_arrival_c": avg_solo_c,
-            "monthly_canteen_handoff_revenue_inr": 42000,
-            "per_order_delivery_cost_solo_inr": 64,
-            "per_order_delivery_cost_express_inr": 14,
-            "contribution_margin_lift_inr": 50,
+            "avg_express_arrival_c": hero_express_c,
+            "avg_solo_arrival_c": hero_solo_c,
+            "monthly_canteen_handoff_revenue_inr": 13000,
+            "full_kgp_monthly_canteen_revenue_inr": 42000,
+            "per_order_delivery_cost_solo_inr": 60,
+            "per_order_delivery_cost_express_inr": 20,
+            "contribution_margin_lift_inr": 40,
         },
         "wave_breakdown": wave_breakdown,
         "unit_economics_comparison": [
             {
-                "metric": "Rider Cost per Order (15–18 km Far-Side)",
-                "solo_delivery": "₹64 / order (1:1 trip)",
-                "campus_express": "₹14 / order (12-order hot-box wave)",
-                "delta_label": "-78% rider cost",
+                "metric": "Fulfillment Cost / Order (R/n + H)",
+                "solo_delivery": "₹60 / order (1:1 run)",
+                "campus_express": "₹20 / order @ n=12 (₹15 run + ₹5 H)",
+                "delta_label": "-67% cost (incl. H)",
                 "is_modeled": True,
             },
             {
-                "metric": "Food Arrival Temperature (Newton Cooling)",
-                "solo_delivery": f"{avg_solo_c}°C (Cold • 53m transit)",
-                "campus_express": f"{avg_express_c}°C (Hot • 18m post-cook)",
-                "delta_label": f"+{round(avg_express_c - avg_solo_c, 1)}°C hotter",
+                "metric": "8 PM Arrival Temp (Newton T₀=80°C)",
+                "solo_delivery": f"{hero_solo_c}°C (Cold • {hero_solo_mins}m solo)",
+                "campus_express": f"{hero_express_c}°C (Hot • {hero_express_mins}m post-cook)",
+                "delta_label": f"+{round(hero_express_c - hero_solo_c, 1)}°C hotter",
                 "is_modeled": True,
             },
             {
-                "metric": "Student Delivery Fee",
-                "solo_delivery": "₹49–₹69 (or Unserviceable)",
-                "campus_express": "₹15 at 10+ → ₹0 at 15+ orders",
+                "metric": "Student Delivery Fee (Retroactive)",
+                "solo_delivery": "₹49 (or Unserviceable)",
+                "campus_express": "₹25 cap → ₹15 (10+) → ₹0 (15+)",
                 "delta_label": "Up to 100% saved",
                 "is_modeled": True,
             },
             {
-                "metric": "Hall Night Canteen Economics",
+                "metric": "Hall Night Canteen Earnings (+₹5/drop)",
                 "solo_delivery": "₹0 (Completely offline)",
-                "campus_express": "+₹5/parcel handoff + pre-order volume",
-                "delta_label": "+₹4.2k/mo per hall",
+                "campus_express": "Phase 1 (4 halls): ₹10.4k–₹13k/mo • Full KGP (10 halls): ₹36.4k–₹42k/mo",
+                "delta_label": "₹2.6k–₹4.2k/hall/mo",
                 "is_modeled": True,
             },
         ],

@@ -344,6 +344,26 @@ export async function fetchOpsSummary(): Promise<OpsSummaryResponse> {
   }
 }
 
+export async function resetDemoState(): Promise<{
+  reset: boolean;
+  message: string;
+  source: "campus_mode_sim";
+}> {
+  try {
+    return await apiFetch<{
+      reset: boolean;
+      message: string;
+      source: "campus_mode_sim";
+    }>("/api/demo/reset", { method: "POST" });
+  } catch {
+    return {
+      reset: true,
+      message: "Offline demo state reset cleanly.",
+      source: "campus_mode_sim",
+    };
+  }
+}
+
 export async function sendConciergeChat(payload: {
   message: string;
   hall_id: string;

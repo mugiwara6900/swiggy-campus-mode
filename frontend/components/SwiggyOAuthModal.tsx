@@ -45,11 +45,19 @@ export function SwiggyOAuthModal({
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [redirectMode, setRedirectMode] = useState<"same_origin" | "fastapi">("same_origin");
 
   const onAuthChangedRef = useRef(onAuthChanged);
   onAuthChangedRef.current = onAuthChanged;
 
-  // Auto-check OAuth status when user returns to this tab after Swiggy auto-callback
+  const preferredRedirectUri =
+    redirectMode === "same_origin" &&
+    typeof window !== "undefined" &&
+    ["localhost", "127.0.0.1"].includes(window.location.hostname)
+      ? `${window.location.origin}/callback`
+      : "http://127.0.0.1:8000/callback";
+
+  // Auto-check OAuth status via focus, postMessage, BroadcastChannel, localStorage & 2s polling while OAuth is active
   useEffect(() => {
     if (!open || authStatus.authenticated || backendOffline) return;
     let active = true;
@@ -67,12 +75,46 @@ export function SwiggyOAuthModal({
       }
     }
     syncOnReturn();
+
+    function handleMessage(event: MessageEvent) {
+      if (event.data && event.data.type === "SWIGGY_MCP_AUTH_SUCCESS") {
+        syncOnReturn();
+      }
+    }
+    function handleStorage(event: StorageEvent) {
+      if (event.key === "swiggy_mcp_auth_success") {
+        syncOnReturn();
+      }
+    }
+
+    let channel: BroadcastChannel | null = null;
+    try {
+      if (typeof BroadcastChannel !== "undefined") {
+        channel = new BroadcastChannel("swiggy-mcp-auth");
+        channel.onmessage = (event) => {
+          if (event.data && event.data.type === "SWIGGY_MCP_AUTH_SUCCESS") {
+            syncOnReturn();
+          }
+        };
+      }
+    } catch {
+      channel = null;
+    }
+
+    const pollTimer = startData ? window.setInterval(syncOnReturn, 2000) : null;
+
     window.addEventListener("focus", syncOnReturn);
+    window.addEventListener("message", handleMessage);
+    window.addEventListener("storage", handleStorage);
     return () => {
       active = false;
+      if (pollTimer !== null) window.clearInterval(pollTimer);
       window.removeEventListener("focus", syncOnReturn);
+      window.removeEventListener("message", handleMessage);
+      window.removeEventListener("storage", handleStorage);
+      if (channel) channel.close();
     };
-  }, [open, authStatus.authenticated, backendOffline]);
+  }, [open, authStatus.authenticated, backendOffline, startData]);
 
   if (!open) return null;
 
@@ -81,10 +123,10 @@ export function SwiggyOAuthModal({
     setSuccessMsg(null);
     setLoadingStart(true);
     try {
-      const res = await startSwiggyAuth();
+      const res = await startSwiggyAuth(preferredRedirectUri);
       setStartData(res);
       if (typeof window !== "undefined") {
-        window.open(res.authorize_url, "_blank", "noopener,noreferrer");
+        window.open(res.authorize_url, "_blank");
       }
     } catch (e) {
       setError(
@@ -159,7 +201,7 @@ export function SwiggyOAuthModal({
     setTimeout(() => setCopied(false), 1800);
   }
 
-  const effectiveRedirectUri = startData?.redirect_uri || authStatus.redirect_uri;
+  const effectiveRedirectUri = startData?.redirect_uri || preferredRedirectUri || authStatus.redirect_uri;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-swiggy-ink/60 p-4 backdrop-blur-sm">
@@ -285,8 +327,36 @@ export function SwiggyOAuthModal({
                   </button>
                 </div>
 
-                <p className="mt-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-[11px] text-amber-900">
-                  <strong>Tip:</strong> If Swiggy says &ldquo;Invalid consent session&rdquo;, close the old Swiggy tab and click <strong>Launch Swiggy OAuth</strong> again for a fresh session.
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-swiggy-border bg-swiggy-cream/70 px-3 py-2 text-[11px]">
+                  <span className="font-semibold text-swiggy-ink-muted">Callback Target:</span>
+                  <div className="inline-flex rounded-lg border border-swiggy-border bg-white p-0.5 font-mono text-[10px]">
+                    <button
+                      type="button"
+                      onClick={() => setRedirectMode("same_origin")}
+                      className={`rounded-md px-2 py-0.5 font-bold transition ${
+                        redirectMode === "same_origin"
+                          ? "bg-swiggy-orange text-white"
+                          : "text-swiggy-ink-muted hover:text-swiggy-ink"
+                      }`}
+                    >
+                      localhost:3000/callback (Recommended)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRedirectMode("fastapi")}
+                      className={`rounded-md px-2 py-0.5 font-bold transition ${
+                        redirectMode === "fastapi"
+                          ? "bg-swiggy-ink text-white"
+                          : "text-swiggy-ink-muted hover:text-swiggy-ink"
+                      }`}
+                    >
+                      127.0.0.1:8000/callback
+                    </button>
+                  </div>
+                </div>
+
+                <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-[11px] text-amber-900">
+                  <strong>Tip:</strong> Same-origin <code className="font-mono">localhost:3000/callback</code> avoids Chromium IPv4 loopback blocks. If an IDE webview pauses on <em>&ldquo;Signed in · Swiggy&rdquo;</em>, open the copied Auth URL in Chrome/Edge (instant cookie auto-redirect) or paste the Signed-in URL into Step 2 below.
                 </p>
 
                 {startData && (

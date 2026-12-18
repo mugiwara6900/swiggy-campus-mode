@@ -371,13 +371,17 @@ export interface OpsSummaryResponse {
     avg_wave_fill_pct: number;
     total_ratings_count?: number;
     hot_ratings_count?: number;
-    live_hot_rating_pct?: number;
+    live_hot_rating_pct?: number | null;
   };
   pilot_spec?: {
     halls_count: number;
     daily_slots: number;
     campuses_screened: number;
     framing: string;
+    phase1_monthly_canteen_range_inr?: string;
+    full_kgp_halls_count?: number;
+    full_kgp_daily_slots?: number;
+    full_kgp_monthly_canteen_range_inr?: string;
   };
   breakeven_model?: {
     formula: string;
@@ -402,6 +406,7 @@ export interface OpsSummaryResponse {
     avg_express_arrival_c: number;
     avg_solo_arrival_c: number;
     monthly_canteen_handoff_revenue_inr: number;
+    full_kgp_monthly_canteen_revenue_inr?: number;
     per_order_delivery_cost_solo_inr: number;
     per_order_delivery_cost_express_inr: number;
     contribution_margin_lift_inr: number;
