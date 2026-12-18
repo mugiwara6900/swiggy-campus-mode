@@ -291,11 +291,11 @@ export function CampusPointConsoleTab({
                 : "border-emerald-500/30 bg-emerald-950/40"
             )}
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-1.5">
               <span className="text-[11px] font-semibold text-emerald-200">
                 Canteen Handoff Earnings
               </span>
-              <span className="rounded bg-emerald-500/25 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+              <span className="whitespace-nowrap shrink-0 rounded bg-emerald-500/25 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
                 +₹{stats.handoff_fee_per_parcel_inr}/drop
               </span>
             </div>

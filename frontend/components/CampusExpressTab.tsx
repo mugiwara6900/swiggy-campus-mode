@@ -127,6 +127,14 @@ export function CampusExpressTab({
   const partnerHallCode =
     activeWave.corridor_partner_hall || corridorPartnerMap[hall.id] || "MMM";
 
+  const worstCaseStop1C = Number(
+    (
+      activeWave.thermal.ambient_c +
+      (activeWave.thermal.cook_finish_c - activeWave.thermal.ambient_c) *
+        Math.exp(-0.0115 * (activeWave.thermal.express_post_cook_mins + 3))
+    ).toFixed(1)
+  );
+
   const fillPct = Math.min(
     100,
     Math.round((activeWave.orders_joined / activeWave.target_free_threshold) * 100)
@@ -457,11 +465,29 @@ export function CampusExpressTab({
             })}
           </div>
 
-          {/* Cold-Start T-15m Corridor Merge Simulator & Anti-Sniping SLA Bar */}
-          {(activeWave.orders_joined < 10 || activeWave.corridor_merged) && (
+          {/* Break-Even Pill (5–9 orders) OR Cold-Start T-15m Corridor Merge Simulator (strictly n < 5 or already merged) */}
+          {!activeWave.corridor_merged && activeWave.orders_joined >= 5 && activeWave.orders_joined < 10 && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-swiggy-green-light/60 px-3.5 py-2 text-[11px] font-semibold text-emerald-900">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-swiggy-green" />
+                <span>
+                  ✓ Above Break-Even (<strong className="font-mono">{activeWave.orders_joined} ≥ n*=4</strong>) •{" "}
+                  <strong className="text-swiggy-orange-dark">
+                    {activeWave.orders_to_next_tier} order{activeWave.orders_to_next_tier === 1 ? "" : "s"} drops fee{" "}
+                    {formatINR(activeWave.current_fee_inr)}→{formatINR(activeWave.next_tier_fee_inr ?? 15)}
+                  </strong>
+                </span>
+              </span>
+              <span className="font-mono text-[10px] font-bold text-swiggy-green">
+                Retroactive Final-Wave Pricing • 0% Cancellations
+              </span>
+            </div>
+          )}
+
+          {(activeWave.orders_joined < 5 || activeWave.corridor_merged) && (
             <div
               className={cn(
-                "mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 text-xs transition-all",
+                "mt-3.5 flex flex-col gap-3 rounded-2xl border p-3.5 text-xs transition-all sm:flex-row sm:items-center sm:justify-between",
                 activeWave.corridor_merged
                   ? "border-emerald-300 bg-swiggy-green-light/70"
                   : "border-amber-200 bg-amber-50/75"
@@ -477,13 +503,13 @@ export function CampusExpressTab({
                         : "bg-swiggy-ink text-white"
                     )}
                   >
-                    <GitMerge className="h-3 w-3" />
+                    <GitMerge className="h-3 w-3 shrink-0" />
                     {activeWave.corridor_merged
                       ? `Corridor Merged: ${hall.code} + ${partnerHallCode} (2-Stop Drop)`
                       : "T-15m Cold-Start Guard • 0% Cancellation SLA"}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-swiggy-green">
-                    <ShieldCheck className="h-3 w-3" />
+                    <ShieldCheck className="h-3 w-3 shrink-0" />
                     Retroactive ₹25 Cap • Budget-Neutral Streaks
                   </span>
                 </div>
@@ -493,7 +519,7 @@ export function CampusExpressTab({
                       Adjacent halls pooled (<strong className="text-swiggy-ink">{activeWave.orders_joined}/15</strong>) — fee dropped retroactively to{" "}
                       <strong className="font-mono text-swiggy-green">{formatINR(activeWave.current_fee_inr)}</strong>! Rider makes{" "}
                       <strong className="text-swiggy-ink">2 sequential per-hall drops</strong> (zero post-curfew walking); worst-case Stop #1 stays{" "}
-                      <strong className="font-mono text-swiggy-green">62.3°C (&gt;60°C)</strong>.
+                      <strong className="font-mono text-swiggy-green">{worstCaseStop1C.toFixed(1)}°C (&gt;60°C)</strong>.
                     </>
                   ) : (
                     <>
@@ -508,14 +534,16 @@ export function CampusExpressTab({
                   type="button"
                   disabled={mergingWaveId === activeWave.id}
                   onClick={() => onTriggerCorridorMerge(activeWave.id)}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-swiggy-ink px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-swiggy-orange disabled:opacity-50"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-swiggy-ink px-3.5 py-2 text-center text-xs font-extrabold text-white whitespace-normal leading-snug transition hover:bg-swiggy-orange disabled:opacity-50 sm:w-auto sm:shrink-0"
                 >
                   {mergingWaveId === activeWave.id ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
                   ) : (
-                    <GitMerge className="h-3.5 w-3.5 text-swiggy-orange" />
+                    <GitMerge className="h-3.5 w-3.5 shrink-0 text-swiggy-orange" />
                   )}
-                  Simulate T-15m Corridor Merge ({hall.code} + {partnerHallCode} → 11/15 • ₹15)
+                  <span>
+                    Simulate T-15m Corridor Merge ({hall.code} + {partnerHallCode} → 11/15 • ₹15)
+                  </span>
                 </button>
               )}
             </div>

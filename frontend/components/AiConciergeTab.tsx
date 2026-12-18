@@ -274,11 +274,11 @@ export function AiConciergeTab({
   };
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 animate-fade-up">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 animate-fade-up">
       {/* LEFT PANE: Student Conversational Concierge (7 cols) */}
-      <div className="flex flex-col overflow-hidden rounded-3xl border border-swiggy-border bg-white shadow-card lg:col-span-7 min-h-[640px]">
+      <div className="flex flex-col overflow-hidden rounded-3xl border border-swiggy-border bg-white shadow-card lg:col-span-7 min-h-[660px] lg:h-[calc(100vh-148px)]">
         {/* Concierge Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-swiggy-border bg-swiggy-cream/70 px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-swiggy-border bg-swiggy-cream/70 px-4 py-2.5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-swiggy-orange text-white shadow-sm">
               <Sparkles className="h-4 w-4" />
@@ -311,8 +311,8 @@ export function AiConciergeTab({
         </div>
 
         {/* 1-Click Campus Prompt Chips */}
-        <div className="border-b border-swiggy-border/70 bg-white px-5 py-3">
-          <div className="mb-2 flex items-center justify-between">
+        <div className="border-b border-swiggy-border/70 bg-white px-4 py-2">
+          <div className="mb-1.5 flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-swiggy-ink-muted">
               1-Click IIT KGP Demo Prompts
             </span>
@@ -374,7 +374,7 @@ export function AiConciergeTab({
         </div>
 
         {/* Conversation Feed */}
-        <div className="flex-1 space-y-4 overflow-y-auto p-5 scrollbar-thin max-h-[520px]">
+        <div className="flex-1 space-y-3 overflow-y-auto p-3.5 scrollbar-thin">
           {syncToast && (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800">
               {syncToast}
@@ -421,7 +421,7 @@ export function AiConciergeTab({
                         <div
                           key={rec.id}
                           className={cn(
-                            "flex flex-col justify-between rounded-2xl border p-3.5 transition hover:shadow-md",
+                            "flex flex-col justify-between rounded-2xl border p-3 transition hover:shadow-md",
                             style.border,
                             style.bg
                           )}
@@ -553,9 +553,9 @@ export function AiConciergeTab({
       </div>
 
       {/* RIGHT PANE: Live Swiggy MCP Tool-Call X-Ray Inspector (5 cols) */}
-      <div className="dark-inspector-bg flex flex-col overflow-hidden rounded-3xl border border-slate-800 text-slate-100 shadow-xl lg:col-span-5 min-h-[640px]">
+      <div className="dark-inspector-bg flex flex-col overflow-hidden rounded-3xl border border-slate-800 text-slate-100 shadow-xl lg:col-span-5 min-h-[660px] lg:h-[calc(100vh-148px)]">
         {/* Inspector Header */}
-        <div className="border-b border-slate-800 px-5 py-3.5">
+        <div className="border-b border-slate-800 px-4 py-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-swiggy-orange/20 text-swiggy-orange">
@@ -583,30 +583,41 @@ export function AiConciergeTab({
 
           {/* Collapsible Registered Tools Catalog */}
           {showToolsDrawer && mcpTools && (
-            <div className="mt-3 max-h-40 overflow-y-auto rounded-xl border border-slate-700/80 bg-slate-900/90 p-2.5 space-y-1.5 scrollbar-thin">
+            <div className="mt-2.5 max-h-56 overflow-y-auto rounded-xl border border-slate-700/80 bg-slate-900/95 p-2.5 space-y-1.5 scrollbar-thin">
               <div className="flex items-center justify-between font-mono text-[10px] text-slate-400 pb-1 border-b border-slate-800">
                 <span>DISCOVERED MCP TOOLS ({mcpTools.is_live ? "LIVE" : "CATALOG"})</span>
                 <span>{mcpTools.latency_ms} ms</span>
               </div>
-              {mcpTools.tools.map((t) => (
-                <div
-                  key={`${t.vertical}-${t.name}`}
-                  className="flex items-center justify-between gap-2 text-[11px]"
-                >
-                  <span className="font-mono text-slate-200 truncate">
-                    <span className="text-swiggy-orange">/{t.vertical}</span> → {t.name}
-                  </span>
-                  {t.blocked ? (
-                    <span className="shrink-0 rounded bg-red-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-red-300 border border-red-500/40">
-                      BLOCKED
+              <div className="flex items-center gap-1.5 rounded-lg border border-red-500/40 bg-red-950/60 px-2 py-1 font-mono text-[10px] font-bold text-red-200">
+                <ShieldAlert className="h-3 w-3 shrink-0 text-red-400" />
+                <span>
+                  HARD-BLOCKED COD ({mcpTools.blocked_tools.length}): {mcpTools.blocked_tools.join(", ")}
+                </span>
+              </div>
+              {[...mcpTools.tools]
+                .sort((a, b) => Number(b.blocked) - Number(a.blocked))
+                .map((t) => (
+                  <div
+                    key={`${t.vertical}-${t.name}`}
+                    className={cn(
+                      "flex items-center justify-between gap-2 rounded-md px-1.5 py-0.5 text-[11px]",
+                      t.blocked && "bg-red-950/45 border border-red-500/30"
+                    )}
+                  >
+                    <span className="font-mono text-slate-200 truncate">
+                      <span className="text-swiggy-orange">/{t.vertical}</span> → {t.name}
                     </span>
-                  ) : (
-                    <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-300">
-                      ALLOWED
-                    </span>
-                  )}
-                </div>
-              ))}
+                    {t.blocked ? (
+                      <span className="shrink-0 rounded bg-red-500/25 px-1.5 py-0.5 font-mono text-[9px] font-bold text-red-200 border border-red-500/50">
+                        HARD-BLOCKED
+                      </span>
+                    ) : (
+                      <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-300">
+                        ALLOWED
+                      </span>
+                    )}
+                  </div>
+                ))}
             </div>
           )}
         </div>

@@ -14,6 +14,7 @@
 | **1** | Baseline Strategy + Live Rendered UI Audit | 7.4 | 6.2 | 7.0 | 6.5 | 6.8 | 6.4 | 6.6 | 0 | **66.85 / 100** | **REJECT — Epoch 2 Strategy Hardening Required** |
 | **2** | Hardened Strategy, CM1 Waterfall & Physics Lock | 8.6 | 8.7 | 8.8 | 6.5 | 6.8 | 6.4 | 7.3 | 0 | **75.25 / 100** | **STRATEGY APPROVED — Unlock Epoch 3 Core P0 Code** |
 | **3** | Core P0 Backend, OAuth Fix, Demo Reset & Slide 3 Hero | 8.7 | 9.0 | 8.8 | 7.1 | 8.2 | 8.4 | 8.6 | 0 | **83.80 / 100** | **PASS — Proceed to Epoch 4 UI Upgrades & Mobile Polish** |
+| **4** | Strategic Top-3 UI Upgrades + Mobile 390px Polish | 9.3 | 9.2 | 9.3 | 8.4 | 8.9 | 8.9 | 9.1 | 0 | **90.00 / 100** | **PASS — Fix Mobile Tab 1 Overflow & Polish for Epoch 5 E2E** |
 
 ---
 
@@ -196,3 +197,51 @@ Every ticket below MUST be resolved inside `docs/ANSH_OFFER_AUDIT.md`, `docs/STR
    - **Tab 4 Visible Post-Pickup Temp Rating:** On every `handed_off` parcel in `CampusPointConsoleTab.tsx` (including seeded `Siddharth Verma` AND newly verified OTP handoffs), render crisp 1-tap **`Rate Arrival Temp: 🔥 Hot | 🌤 Warm | ❄️ Cold`** pills (showing saved rating badge once tapped) that call `POST /api/console/handoff/rate` and live-update Tab 5's `Student Hot SLA` telemetry!
    - **Accessibility Fix:** Wire `Escape` key to close `SwiggyOAuthModal.tsx`!
    - Update `shared/api-contract.md` if adding `corridor-merge` endpoint; add pytest coverage for `corridor-merge` & `15`-meal cap.
+
+
+---
+
+## Epoch 4 — Strategic Top-3 UI Upgrades, Corridor Merge & Mobile `390×844` Polish Audit
+
+**Timestamp:** 2026-12-18 (Post `@safety-verifier` #39, Git Tag `epoch-4-pass` `7bd1804`)  
+**Automated Verification Proof:**
+- **Safety Gates (`@safety-verifier`):** 20/20 pytest PASS, `mcp_smoke.py` 3/3 COD guards PASS, `tsc`/`lint`/`build` PASS, 0 secret leaks.
+- **Playwright Live E2E Audit (`1440×900` & `390×844`):** 0 console errors, 0 page errors, 0 failed requests; **13/13 interactive checks PASS** (Corridor Merge `4→11/15` HTTP `200`, Tab 4 inline `Hot` rating HTTP `200` → Tab 5 live `Student Hot SLA: 100%`, `Test COD Safeguard Lock` crimson `HARD-BLOCKED`, `Escape` closes OAuth modal, `Reset` HTTP `200`, Mobile header `177px → 111px`, Mobile Tab 4 & Tab 5 `overflowX=0`).
+- **Caught 1 Real P0 Mobile Regression:** `mobile_390_tab1_express` reported **`overflowX=52`** caused by `whitespace-nowrap` on the Corridor Merge CTA button!
+
+### Visual Proof Captures (Epoch 4)
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch4_desktop_1440_tab1_express.png | Desktop Tab 1 clean SVG clearance and 6-card Instamart row`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch4_desktop_1440_corridor_merged.png | Desktop Tab 1 Corridor Merge 4 to 11/15 fee drop`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch4_desktop_1440_tab3_cod_lock.png | Desktop Tab 3 crimson HARD-BLOCKED COD Safeguard X-Ray`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch4_desktop_1440_tab4_console.png | Desktop Tab 4 inline Hot Warm Cold post-pickup rating pills`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch4_desktop_1440_tab5_ops.png | Desktop Tab 5 live 100% SLA Whitespace and 5-Gate Tracker`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch4_mobile_390_tab1_express.png | Mobile 390px Tab 1 catching 52px overflow on Corridor Merge button`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch4_mobile_390_tab5_ops.png | Mobile 390px Tab 5 zero-clipping stacked cards and 111px header`
+
+### 7-Dimension Scorecard — Epoch 4
+
+| # | Dimension | Weight | E3 | E4 (/10) | Delta | Weighted | Empirical Proof & Remaining Epoch 5 Targets |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **1** | **Strategic Moat & Whitespace Sharpness** | 15 | 8.7 | **9.3** | `+0.6` | **13.95** | **Earned `≥9.0`!** Ansh's 4-product Swiggy Student Stack Whitespace Strip is live & crisp on desktop + mobile in Tab 5. |
+| **2** | **CFO & Ops Bulletproofness** | 15 | 9.0 | **9.2** | `+0.2` | **13.80** | `15`-meal EPP rack cap (`9/15`), 4-pill Anchor-Cluster proof row, and working `/corridor-merge` (`200 OK`) verified. **Epoch 5 polish:** restrict Corridor Merge CTA strictly to underfilled waves (`n < 5`) so `9/15` never triggers merge, and sync merged-banner worst-case temp dynamically with backend toast (`63.7°C` on 10:30 PM vs `62.3°C` on 8 PM). |
+| **3** | **National Scalability & Campus Archetype Depth** | 10 | 8.8 | **9.3** | `+0.5` | **9.30** | **Earned `≥9.0`!** Phase 1 Go / No-Go 5-Gate Tracker + `Readiness ≥75/100 → Top 50` + honest `IIT Mandi` exclusion live in Tab 5. Stack gate rows cleanly on `390px` mobile in Epoch 5. |
+| **4** | **Swiggy-Native UI Craft & Anti-Slop Polish** | 15 | 7.1 | **8.4** | `+1.3` | **12.60** | Huge leap (SVG clearance pristine, 6-card Instamart balanced, Mobile header `111px`, Mobile Tab 5 `overflowX=0`, `Escape` closes modal). **Held `<9.0` ONLY due to `mobile_390_tab1_express overflowX=52`** (`whitespace-nowrap` on Corridor Merge CTA) + minor mobile flex wrap on Tab 5 5-Gate rows & Tab 4 `+₹5/drop`. |
+| **5** | **Core User Journey & Emotional "Aha!" Moments** | 15 | 8.2 | **8.9** | `+0.7` | **13.35** | Verified Corridor Merge, Tab 4 inline Temp Rating → Tab 5 live `100%` flip, Slide 3 `₹144`. Held at `8.9` until Epoch 5 passes the **Full 150-Second End-to-End Rehearsal** in Playwright (`9→10` join + Instamart add-on + Cart Drawer + OTP verify + `+₹5` tick + Temp Rating + Reset) and lifts Tab 3 recommendation CTA buttons cleanly above the fold! |
+| **6** | **Live Swiggy MCP Technical Mastery** | 15 | 8.4 | **8.9** | `+0.5` | **13.35** | Verified crimson `HARD-BLOCKED` COD safeguard trace, `Escape` modal close, `/callback` 200, `/food` + `/im` trace. Held at `8.9` until Epoch 5 verifies `Tools (21)` drawer, expandable X-Ray payload inspection, and `/callback` error/code UX states via Playwright. |
+| **7** | **Deck-to-Prototype 1-to-1 Sync & Demo Reliability** | 15 | 8.6 | **9.1** | `+0.5` | **13.65** | **Earned `≥9.0`!** All 5 slides mapped 1-to-1 to live prototype views; 1-click Reset verified `200 OK`. |
+| | **EPOCH 4 TOTAL $R(4)$** | **100** | — | — | **`+6.20`** | **90.00 / 100** | **VERDICT: PASS — Execute Epoch 5 Surgical Mobile/Logic Fixes + Full 150-Sec E2E Rehearsal** |
+
+### Exact Epoch 5 Orders — For `@builder-actor` (Surgical Polish — Zero Bloat)
+
+1. **`[P0-E5.1]` Zero Mobile Horizontal Overflow (`overflowX = 0` on ALL 5 Tabs at `390×844`):**
+   - In `CampusExpressTab.tsx`: remove `whitespace-nowrap` on the Corridor Merge CTA button (`w-full sm:w-auto text-center whitespace-normal`) so `mobile_390_tab1_express` drops from `overflowX=52` → **`0`**!
+   - In `SwiggyOpsTab.tsx`: change each Phase 1 Go/No-Go gate row to `flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between` so labels and targets never kiss on `390px`!
+   - In `CampusPointConsoleTab.tsx`: add `whitespace-nowrap shrink-0` to the `+₹5/drop` pill so it stays cleanly on 1 line on `390px`!
+2. **`[P0-E5.2]` Accurate State-Machine Trigger & Dynamic Worst-Case Temp Sync (`CampusExpressTab.tsx`):**
+   - Show the **T-15m Corridor Merge** CTA strictly when `selectedWave.orders_joined < 5` (i.e., `10:30 PM` `4/15` wave — matching Battleground 1's `n_hall < 5` state machine so nobody accidentally corridor-merges the `8:00 PM` `9/15` wave before the `9→10` checkout demo!). On `5–9` orders (like `8:00 PM` `9/15`), show a crisp 1-line green status strip (`✓ Above Break-Even (9 ≥ n*=4) • 1 order drops fee ₹25→₹15!`).
+   - Compute the green post-merge banner's worst-case Stop #1 temp dynamically from `selectedWave.thermal` (matching the backend toast to `0.1°C` — e.g., `63.7°C` on `10:30 PM`, `62.3°C` on `8:00 PM`!).
+3. **`[P1-E5.3]` Above-the-Fold Tab 3 Recommendation Cards (`ConciergeTab.tsx`):**
+   - Slightly compact the Tab 3 prompt-chips header and increase the split-pane height (`lg:h-[calc(100vh-148px)]` / `min-h-[660px]`) so after clicking the **Slide 3 Hero** chip on `1440×900`, the **`Join 8:00 PM Wave`** button on the `₹129` Pizza card is visible without awkward inner-pane clipping!
+4. **`[P1-E5.4]` Live MCP X-Ray & `/callback` Polish Check:**
+   - Ensure clicking **`Tools (21)`** in Tab 3 cleanly toggles a crisp tool inventory drawer (showing blocked COD tools badged crimson `BLOCKED`), and verify `frontend/app/callback/page.tsx` renders an informative state if visited without `?code=` (e.g., direct URL test).
+   - Hand off to `@safety-verifier` for full gates + server restart + `POST /api/demo/reset` before pinging `@vp-critic` for our **Epoch 5 Full 150-Second Demo Rehearsal & E2E Stress Test**!

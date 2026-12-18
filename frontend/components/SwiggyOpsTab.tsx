@@ -690,12 +690,12 @@ export function SwiggyOpsTab({ opsData, sessionRatings }: SwiggyOpsTabProps) {
             ].map((item) => (
               <div
                 key={item.gate}
-                className="flex items-center justify-between gap-2 rounded-xl border border-swiggy-border bg-swiggy-cream/50 px-3 py-2"
+                className="flex flex-col gap-0.5 rounded-xl border border-swiggy-border bg-swiggy-cream/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-2"
               >
                 <span className="font-display font-extrabold text-swiggy-ink shrink-0">
                   {item.gate}
                 </span>
-                <span className="font-mono text-[10px] font-semibold text-swiggy-ink-muted text-right">
+                <span className="font-mono text-[10px] font-semibold text-swiggy-ink-muted sm:text-right">
                   {item.target}
                 </span>
               </div>

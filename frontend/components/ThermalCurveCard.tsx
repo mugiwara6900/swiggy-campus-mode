@@ -76,6 +76,21 @@ export function ThermalCurveCard({ wave }: ThermalCurveCardProps) {
   const soloBadgeX = Math.max(padL + 10, soloArrivalX - 134);
   const soloBadgeY = Math.max(y60 + 8, Math.min(padT + plotH - 42, soloArrivalY - 30));
 
+  const worstStop1C = Number(
+    (
+      thermal.ambient_c +
+      (thermal.cook_finish_c - thermal.ambient_c) *
+        Math.exp(-0.0115 * (thermal.express_post_cook_mins + 3))
+    ).toFixed(1)
+  );
+  const worst2StopC = Number(
+    (
+      thermal.ambient_c +
+      (thermal.cook_finish_c - thermal.ambient_c) *
+        Math.exp(-0.0115 * (thermal.express_post_cook_mins + 6))
+    ).toFixed(1)
+  );
+
   const hoveredPoint = hoverIdx !== null ? curve[hoverIdx] : null;
 
   return (
@@ -419,10 +434,12 @@ export function ThermalCurveCard({ wave }: ThermalCurveCardProps) {
           </div>
           <div className="rounded-xl border border-emerald-200 bg-swiggy-green-light/50 px-3 py-2">
             <div className="font-mono text-[10px] font-extrabold text-swiggy-green">
-              63.7°C Worst Stop #1
+              {worstStop1C.toFixed(1)}°C Worst Stop #1
             </div>
             <div className="text-[10px] text-swiggy-ink-muted">
-              Even 2-stop merge lands 62.3°C (&gt;60°C floor)
+              {wave.corridor_merged
+                ? `2-stop merged worst-case (${worstStop1C.toFixed(1)}°C >60°C)`
+                : `Even 2-stop merge lands ${worst2StopC.toFixed(1)}°C (>60°C)`}
             </div>
           </div>
           <div className="rounded-xl border border-swiggy-border bg-swiggy-cream/60 px-3 py-2">
