@@ -1,0 +1,145 @@
+# Swiggy Campus Mode — Autonomous RL Actor-Critic Optimization Log
+
+**Mission:** Overnight Autonomous RL Actor-Critic Optimization (Swiggy Food for Thought 2.0 — Team Sarvottam Munchies, IIT Kharagpur)  
+**Reward Model (Critic):** `vp-critic` (Swiggy VP Product + CFO + Staff Engineer)  
+**Target Stopping Condition:** Minimum **8 full epochs** (up to 12); stop ONLY when $R(t) \ge 94.0/100$, **NO** single dimension $< 9.0/10$, AND **zero P0/P1 defects** remain.  
+**Anti-Slop Guardrail:** `-15 pts + MANDATORY REVERT` for unrequested top-level tabs, fabricated survey/Swiggy cost data, neon/cluttered UI slop, weakened `BLOCKED_TOOLS`, broken tests/build, or leaked secrets.
+
+---
+
+## Score Trajectory Summary
+
+| Epoch | Phase / Focus | Dim 1 Moat (15) | Dim 2 CFO/Ops (15) | Dim 3 Scale (10) | Dim 4 UI Craft (15) | Dim 5 Journey (15) | Dim 6 Live MCP (15) | Dim 7 Deck Sync (15) | Slop Penalty | **Total $R(t)$** | Verdict |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **1** | Baseline Strategy + Live Rendered UI Audit | 7.4 | 6.2 | 7.0 | 6.5 | 6.8 | 6.4 | 6.6 | 0 | **66.85 / 100** | **REJECT — Epoch 2 Strategy Hardening Required** |
+| **2** | Hardened Strategy, CM1 Waterfall & Physics Lock | 8.6 | 8.7 | 8.8 | 6.5 | 6.8 | 6.4 | 7.3 | 0 | **75.25 / 100** | **STRATEGY APPROVED — Unlock Epoch 3 Core P0 Code** |
+
+---
+
+## Epoch 1 — Ruthless Baseline Audit (Strategy Docs + Live Browser `1440×900` & `390×844`)
+
+**Timestamp:** 2026-12-18 (Post Epoch 0 Git Tag `epoch-0-pre` `5e45216`)  
+**Audited Inputs:**
+- Strategy Docs: `docs/ANSH_OFFER_AUDIT.md`, `docs/STRATEGY_WAR_ROOM.md`, `docs/ANSH_SLIDE_UPGRADES.md`
+- Safety Gate (`@safety-verifier` #26): 18/18 pytest PASS, `mcp_smoke.py` 3/3 COD guards PASS, `tsc`/`lint`/`build` PASS, 0 secret leaks.
+- OAuth Read-Only Diagnostic (`@builder-actor` #28): Root-caused `"Signed in · Swiggy"` stall (Chromium PNA blocking HTTPS → `127.0.0.1`, `noopener,noreferrer` severing `window.opener`, nested `redirect_uri` cookie-flow URL).
+- **Live Browser Playwright Audit (`http://localhost:3000`):** 0 console errors, 0 page errors, 0 failed HTTP requests across all 5 tabs at Desktop `1440×900`, `1280×800`, and Mobile `390×844`, plus interactive execution of Slide 3 Hero Prompt on Tab 3.
+
+### Visual Proof Captures (Epoch 1 Baseline)
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch1_desktop_1440_tab1_express.png | Desktop Tab 1 showing temp mismatch and orphan Instamart card`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch1_desktop_1440_tab2_eats.png | Desktop Tab 2 showing daytime slots during 7:10 PM Dinner`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch1_desktop_1440_tab3_hero_result.png | Desktop Tab 3 Slide 3 Hero failing ₹150 pizza math`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch1_desktop_1440_tab5_ops.png | Desktop Tab 5 showing R/S mismatch and fake live 96.4%`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch1_mobile_390_tab1_express.png | Mobile 390px Tab 1 bloated header and cramped fee tiers`
+- `Screenshot: C:\Users\LOQ\.gemini\antigravity\brain\8fd01967-ca0f-4731-a137-b1b6ac552522\epoch1_mobile_390_tab5_ops.png | Mobile 390px Tab 5 clipping IMPACT column off right edge`
+
+---
+
+### 7-Dimension Scorecard (Epoch 1 Calibration Ceiling Enforced: Total $\le 72$, Every Dim $\le 7.5$)
+
+| # | Dimension | Weight | Score (/10) | Weighted | Ruthless VP / CFO / Staff Eng Diagnosis |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| **1** | **Strategic Moat & Whitespace Sharpness** | 15 | **7.4** | **11.10** | Clean ingestion of Ansh's 7 verified offers (`ANSH_OFFER_AUDIT.md`) and strong 3-line Kill-Shot Rebuttal. **Gaps:** (1) Risk of double-subsidy when claiming "1.5× Campus Streaks weight" on top of Wave-Fill fee drops without proving budget neutrality; (2) Ansh's Whitespace thesis is absent from the prototype UI (`Swiggy Ops`). |
+| **2** | **CFO & Ops Bulletproofness** | 15 | **6.2** | **9.30** | **Severe CFO & Physics Holes:** (1) Contradictory modeled inputs (`R=₹180, S=₹60` in docs vs `R=₹160, S=₹64` in Tab 5 vs `₹14/order` omitting `H=₹5`); (2) Missing full **per-order CM1 waterfall** proving ₹150 orders stay profitable after take-rate, PG, `R/n + H`, hot-box amortization, and bounded fallback subsidy; (3) Physically impossible **16-min / 18 km highway run (`67.5 km/h` avg on a loaded bike in town/gate traffic!)**; (4) Missing **straggler-kitchen cutoff**, **2-wheeler hot-box physical volume cap / rider auto-split (`>12–15` meals)**, **tamper-seal liability**, and **30-min unclaimed parcel SLA**; (5) Tab 5 injects a fake `96.4%` baseline target inside the **Live SQLite Telemetry** row. |
+| **3** | **National Scalability & Campus Archetype Depth** | 10 | **7.0** | **7.00** | Good Tier-A/B/C segmentation (wisely excludes Express on Tier-C metro campuses) and solid 5-gate pilot framework. **Gaps:** (1) No quantitative **Campus Readiness Score (0–100)** formula explaining how 2,800 non-metro Campus Streaks campuses filter cleanly to Top 50; (2) Misclassifies mountain-isolated **IIT Mandi** (Kamand, scarce town chains) as standard Tier-A Express without noting cluster-availability prerequisite; (3) Pilot scale (`4 halls, 2 slots`) contradicts Tab 5 KPIs (`10 halls, ₹42,000/mo`). |
+| **4** | **Swiggy-Native UI Craft & Anti-Slop Polish** | 15 | **6.5** | **9.75** | Desktop looks clean and Swiggy-native with 0 console/network errors, **but real Playwright screenshots exposed severe visual defects:** (1) **Mobile `390×844` Tab 5 clips the `IMPACT` column off the right edge**; (2) **Mobile sticky header is `177px` tall** (21% of screen); (3) **Mobile Tab 1** crams the 4 fee-tier cards into narrow unreadable vertical columns and overlaps SVG thermal badges; (4) **Desktop Tab 1** has a lonely orphan 6th Instamart card on Row 2 and crosses out `₹49` to show `₹49 fee` on the `10:30 PM` wave; (5) **Desktop Tab 2** shows `"DAYTIME CAMPUS EATS"` and expired `11:00 AM` slots while global clock is `7:10 PM Dinner`. |
+| **5** | **Core User Journey & Emotional "Aha!" Moments** | 15 | **6.8** | **10.20** | Strong `9→10` fee-drop seed and Tab 4 OTP flow, **but:** (1) **Slide 3 Hero Prompt (`"I have ₹150 for dinner. Can I get pizza at my hall by 8 pm?"`) FAILS its own emotional payoff** — recommends a `₹159 + ₹25 fee = ₹184` pizza while telling the student to *"stretch ₹9"* (ignoring delivery fee!!); (2) **4 conflicting temperature pairs** across UI (`65°C/43°C` Hero copy vs `67°C/41°C` Hero stat vs `66.9°C/41.1°C` Curve vs `67.7°C/42.2°C` Tab 5); (3) Post-pickup temp rating UI is invisible on already handed-off orders in Tab 4. |
+| **6** | **Live Swiggy MCP Technical Mastery** | 15 | **6.4** | **9.60** | `BLOCKED_TOOLS` (3/3) verified passing; X-Ray pane cleanly separates provenance badges. **Docked for:** (1) Active `"Signed in · Swiggy"` OAuth redirect stall blocking seamless live auth (root-caused by `@builder-actor`, queued for Epoch 3); (2) Slide 3 Hero prompt fails to invoke `mcp.swiggy.com/im` in tool trace, missing multi-vertical `/food` + `/im` proof on the flagship prompt. |
+| **7** | **Deck-to-Prototype 1-to-1 Sync & Demo Reliability** | 15 | **6.6** | **9.90** | Strong terminology lock and zero fabricated `[DATA]`/`[n]` numbers in `ANSH_SLIDE_UPGRADES.md`. **Docked for:** (1) **No 1-click Demo Reset** anywhere in UI/API; (2) `R/S` inputs, temperatures, pilot scope (`4 halls` vs `10 halls`), and Slide 3 ₹150 pizza math are out of sync between slides and prototype; (3) Duplicate `"Prototype Simulation —"` prefix in Tab 5 footer. |
+| | **EPOCH 1 TOTAL $R(1)$** | **100** | — | **66.85 / 100** | **Status:** Baseline Calibrated. Zero slop-penalty violations in Epoch 1 strategy docs; multiple P0/P1 strategy & UI/code defects queued below. |
+
+---
+
+### Mandatory Epoch 2 Rejection Tickets — For `@strategist-actor` (Strategy & Slides Only, NO Code Edits)
+
+Every ticket below MUST be resolved inside `docs/ANSH_OFFER_AUDIT.md`, `docs/STRATEGY_WAR_ROOM.md`, and `docs/ANSH_SLIDE_UPGRADES.md` before Epoch 3 code execution is unlocked:
+
+- **[P0-S1] Unify Unit Economics & Add Full Per-Order CM1 Waterfall (`STRATEGY_WAR_ROOM.md` + `ANSH_SLIDE_UPGRADES.md`):**
+  1. Lock **ONE canonical illustrative parameter set** across ALL docs and Tab 5 (`R = ₹160` OR `R = ₹180`, `S = ₹60` OR `S = ₹64`, `H = ₹5` — pick ONE clean round set, e.g., `R = ₹180, H = ₹5, S = ₹60` → `n* = 4`, and explicitly mandate syncing Tab 5 to match!). Ensure every Express fulfillment cost figure **includes `H`** (`R/n + H`, never `R/n` alone!).
+  2. Add a transparent **Per-Order CM1 Sanity Waterfall** (`ILLUSTRATIVE — reconcile vs Swiggy RHP p.[X]`) for a `₹150` student pizza order (`n = 5, 10, 15`) showing: Restaurant Take-Rate + Student Fee + Instamart Add-on Margin − `(R/n + H)` − PG/Support − Amortized EPP Hot-Box (`₹1.5/run`) − Expected Bounded Fallback Subsidy (`p_fallback ≤ 8%`).
+  3. Explicitly resolve **Campus Streaks Budget Neutrality** (no double-subsidy: Wave-Fill reallocates existing Campus Streaks cashback triggers onto synchronized cut-off windows rather than stacking extra cashback on top of ₹0 delivery).
+
+- **[P0-S2] Fix Physically Impossible Highway Speed & Add Hard Ops Edge-Case Protocols (`STRATEGY_WAR_ROOM.md`):**
+  1. Replace the physically impossible `18 km in 16 min (67.5 km/h)` highway claim with **realistic Indian 2-wheeler speeds (`32–38 km/h`)**: differentiate **Mid-Range Anchor Clusters (`8–12 km`, e.g., OT Road / Inda / Kharagpur Town → 18–20 min run)** vs **Far-Side Medinipur Cluster (`14–16 km` via NH-16/KGP Bypass → 23–25 min run)**, and prove BOTH still arrive $\ge 60^\circ\text{C}$ using ONE single unified Newton cooling model ($T_0 = 78^\circ\text{C}$ or $80^\circ\text{C}$ — zero 4-way temperature contradictions!).
+  2. Add **Straggler-Kitchen Cutoff Protocol** (hard `+4 min` ready-by SLA; rider departs on time to protect 10+ hot parcels; straggler routes to fallback rider & kitchen loses priority wave slot).
+  3. Add **Physical Bike Capacity & Auto-Split Rule** (rigid multi-shelf 55L vented EPP rack = max **12–15 meal-equivalents** without crushing bottom pizza boxes; `n > 15` automatically spawns Rider #2 instead of pretending 20 meals fit on one scooter!).
+
+- **[P0-S3] Close Cold-Start Sniping Loophole & Curfew Corridor Rules (`STRATEGY_WAR_ROOM.md`):**
+  1. Fix the **Student #1–#4 Sniping Dilemma**: introduce **Retroactive Final-Wave Pricing + Pilot Fee Cap** (every student pays ONLY the final cut-off tier, capped at `₹25` during launch regardless of early join count, dropping retroactively to `₹15` at 10 and `₹0` at 15).
+  2. Clarify **Multi-Hall Corridor Drop Topology (Including Girls' Halls / Curfew)**: Corridor Merge ALWAYS stops sequentially at **each hall's own Campus Point** (2 stops, +3 min, `-1.4°C`) — students NEVER walk across campus to another hostel after curfew.
+
+- **[P0-S4] Fix Slide 3 Hero ₹150 Budget Sync & Upgrade Priority Matrix (`ANSH_SLIDE_UPGRADES.md` + `STRATEGY_WAR_ROOM.md`):**
+  1. Solve the **Slide 3 Hero ₹150 Pizza Math**: specify a **Swiggy 99-Store / Campus Personal Pizza (`₹129`)** on the 8:00 PM Express Wave so `₹129 + ₹15 (after 9→10 fee drop) = ₹144 ≤ ₹150` (vs `₹129 + ₹49 = ₹178` cold solo!), turning Slide 3 into an airtight budget + thermal + Instamart proof.
+  2. Recalibrate Battleground 6's Upgrade Plan to include the verified Playwright P0 fixes alongside the strictly scoped Top 4 strategic upgrades (still ZERO new tabs!).
+
+- **[P1-S5] Canteen Liability/Unclaimed SLA & Pilot-vs-Steady-State Reconciliation (`STRATEGY_WAR_ROOM.md` + `ANSH_SLIDE_UPGRADES.md`):**
+  1. Add **Tamper-Evident Seal + Drop Photo** (zero culinary/missing-item liability on canteen staff) and **30-Min Hold + `T+15m` Push → Unclaimed Forfeit Policy**.
+  2. Clearly separate **Phase 1 Pilot Economics (`4 KGP Halls · 2 Daily Slots`)** from **Full KGP Steady-State (`10–20 Halls · 3 Daily Slots`)** so canteen monthly income and trips saved never contradict each other.
+
+- **[P1-S6] Quantitative Campus Readiness Score (0–100) for 2,800 → 50 Screening (`STRATEGY_WAR_ROOM.md`):**
+  1. Add an explicit 5-factor **Campus Readiness Score (0–100)** (Resident Population, Distance `5–15 km` sweet spot, Active Campus Streaks Base, Branded Anchor-Cluster Availability, Hostel/Canteen Density) + honestly reclassify mountain/zero-chain campuses like **IIT Mandi** (`Campus Eats` + dark-kitchen phase rather than standard town-chain Express).
+
+---
+
+### Queued Epoch 3+ Engineering & UI Tickets — For `@builder-actor` (DO NOT EDIT CODE YET — Wait for Epoch 2 Approval!)
+
+1. **[P0-E1] Live Swiggy OAuth Auto-Redirect Fix:** Ship `frontend/app/callback/page.tsx` (`http://localhost:3000/callback` default), remove `noopener,noreferrer`, add `BroadcastChannel` + `message` + 2s polling in `SwiggyOAuthModal.tsx`, fix stale `page.tsx` default URI, and unwrap nested `redirect_uri` in `backend/app/swiggy_auth.py` + pytest.
+2. **[P0-E2] Slide 3 Hero ₹150 Pizza Math + Multi-Vertical MCP Trace:** Add `₹129` Swiggy 99-Store / Campus Personal Margherita Pizza on the 8:00 PM wave; ensure Concierge explicitly calculates `item + wave_fee <= ₹150` (never ignores delivery fee!) AND fires `mcp.swiggy.com/im` alongside `/food` and `campus_express` on the Slide 3 Hero flow.
+3. **[P0-E3] 1-Click Demo Reset (`POST /api/demo/reset` + Compact Header Icon Button):** Cleanly re-seeds SQLite to `9/15` Dinner Wave, `4/15` Night Wave, and clean OTP/telemetry state for 1-take recording.
+4. **[P0-E4] Data & Live-vs-Modeled Integrity Scrub (Tab 1, Tab 2, Tab 5):**
+   - Unify ALL temperatures (`Hero`, `ThermalCurveCard`, `Tab 5`) to ONE consistent physics output; unify `R, H, S` defaults in Tab 5 to match Epoch 2 docs (`R/n + H` strictly includes `H`).
+   - Remove fake `96.4% Baseline target` from Tab 5's **Live Prototype Session Telemetry** box (show `0 rated yet` until real OTP temp ratings are logged!); add missing `MODELED` pill on `94.2%` KPI card; fix duplicate `"Prototype Simulation —"` footer text; separate Phase 1 Pilot (`4 halls`) vs Full KGP Steady-State cleanly.
+   - Fix Tab 1 `10:30 PM` wave showing strikethrough `₹49` next to `₹49 fee`; fix Tab 2 showing `"DAYTIME CAMPUS EATS"` & expired `11:00 AM` slots during `7:10 PM Dinner` (show evening/dinner slots & header dynamically!).
+5. **[P0-E5] Mobile `390×844` & Desktop Anti-Slop Polish:**
+   - Fix Tab 5 `Solo vs Campus Express` table clipping `IMPACT` off-screen on `390px` (responsive stacked mobile cards or clean horizontal scroll container).
+   - Compact Mobile sticky header from `177px` down to `≤125px`.
+   - Fix Tab 1 mobile 4-tier fee bar (`grid-cols-2 sm:grid-cols-4`), mobile SVG thermal badge overlap, and desktop orphan 6th Instamart card (`grid-cols-2 md:grid-cols-3 lg:grid-cols-6` or clean 3×2).
+   - Surface visible 1-click **Post-Pickup Temp Rating (`Hot / Warm / Cold`)** on handed-off orders in Tab 4 that live-updates Tab 5's `Student Hot SLA` telemetry.
+6. **[P1-E6] Top 3 Strategic UI Upgrades (Zero New Tabs):**
+   - Tab 1 `10:30 PM` `4/15` wave: Interactive **T-15m Corridor Merge Simulator (`LBS + MMM → 11/15 • ₹15`)** + Retroactive Fee Cap & Campus Streaks Wave-Fill badge.
+   - Tab 1 `ThermalCurveCard`: Compact **Anchor-Cluster (`≤350m`, max 6m load) + Staggered KDS + Straggler Cutoff** proof row.
+   - Tab 5 `Swiggy Ops`: Compact **Swiggy Student Stack Whitespace Strip** (Ansh's Offer Audit) + **Phase 1 Go/No-Go 5-Gate Tracker**.
+
+
+---
+
+## Epoch 2 — Strategy Hardening & Independent Math Verification
+
+**Timestamp:** 2026-12-18 (Post `@strategist-actor` #30; ZERO code edits yet per Epochs 1–2 rule)  
+**Independent Verification Proof (Python Audit):**
+- **Newton Thermal Exponentials ($T_0 = 80.0^\circ\text{C}, T_{\text{amb}} = 24.0^\circ\text{C}, k_{\text{box}} = 0.0115, k_{\text{solo}} = 0.0205$):** Verified exact to `0.0°C` error — 8 PM avg (`27m` = **`65.1°C`**), worst Stop #1 (`30m` = **`63.7°C`**), Stop #1 + 2-stop Corridor Merge (`33m` = **`62.3°C`**), solo (`54m` = **`42.5°C`**); 1 PM (`22m` = **`67.5°C`** vs `44.1°C`); 10:30 PM (`24m` = **`66.5°C`** vs `43.3°C`).
+- **Road Speeds:** `10.5 km / 18m = 35.0 km/h`, `14.5 km / 24m = 36.25 km/h`, `11.8 km / 20m = 35.4 km/h` — physically realistic for Indian 2-wheeler town/bypass corridors.
+- **Per-Order CM1 Waterfall (`R=₹180, H=₹5, S=₹60`, `n*=4`):** Every single column summed exact to `₹0.0` error (`Solo One Lite -₹34.8`, `Solo ₹49 +₹14.2`, `Express n=5 +₹9.0`, `n=10 +₹17.0`, `n=15 FREE +₹8.0`, `Slide 3 ₹129 Hero Pizza n=10 +₹13.1`). Even at **0% Instamart attach**, every Express tier remains CM1-positive (`+₹6.7`, `+₹14.7`, `+₹5.7`, `+₹10.8`).
+- **Integrity Check:** Zero fabricated survey/Swiggy cost data; every `[DATA]`/`[n]` placeholder preserved; 5-view lock strictly preserved; 6 scope-creep candidates rejected.
+
+### 7-Dimension Scorecard — Epoch 2
+
+| # | Dimension | Weight | Score (/10) | Delta | Weighted | Verification Notes & Why Still Capped Below 9.0 |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| **1** | **Strategic Moat & Whitespace Sharpness** | 15 | **8.6** | `+1.2` | **12.90** | Budget-neutral Campus Streaks rule cleanly kills the double-subsidy risk. Held `<9.0` until Whitespace Strip renders in Tab 5 and minor `ANSH_OFFER_AUDIT.md` sync nits (`5–18 km`, `Epoch 1` header) are cleaned. |
+| **2** | **CFO & Ops Bulletproofness** | 15 | **8.7** | `+2.5` | **13.05** | All `[P0-S1]`–`[P0-S3]` & `[P1-S5]` passed independent math verification (`R=180/H=5/S=60`, CM1 waterfall, realistic `35–36 km/h`, `+4m` straggler cutoff, `15`-meal rack w/ Rider #2 auto-split, tamper-seal liability, 30m forfeit SLA, Phase 1 vs Full KGP split). Held `<9.0` until Tab 5 & backend sync live to these numbers + add 1-line `0% IM attach` stress note. |
+| **3** | **National Scalability & Campus Archetype Depth** | 10 | **8.8** | `+1.8` | **8.80** | Quantitative 5-factor **Campus Readiness Score (0–100)** + honest `Tier-A2` IIT Mandi exclusion + `Tier-C` Express exclusion. Held `<9.0` until Phase 1 Go/No-Go 5-Gate Tracker is live in Tab 5. |
+| **4** | **Swiggy-Native UI Craft & Anti-Slop Polish** | 15 | **6.5** | `0.0` | **9.75** | No code changes yet; all Epoch 1 Playwright desktop/mobile defects still live. |
+| **5** | **Core User Journey & Emotional "Aha!" Moments** | 15 | **6.8** | `0.0` | **10.20** | `₹129` Hero Pizza spec locked in docs, but prototype still returns `₹159+₹25` ("stretch ₹9") until Epoch 3. |
+| **6** | **Live Swiggy MCP Technical Mastery** | 15 | **6.4** | `0.0` | **9.60** | OAuth `localhost:3000/callback` fix and Slide 3 `/im` trace queued for Epoch 3. |
+| **7** | **Deck-to-Prototype 1-to-1 Sync & Demo Reliability** | 15 | **7.3** | `+0.7` | **10.95** | `ANSH_SLIDE_UPGRADES.md` canonical numbers lock is airtight (1 tiny typo: `"5-Row Risk"` header above 4 rows). Prototype still lacks 1-Click Demo Reset and Epoch 2 number sync until Epoch 3. |
+| | **EPOCH 2 TOTAL $R(2)$** | **100** | — | **`+8.40`** | **75.25 / 100** | **VERDICT: STRATEGY APPROVED — UNLOCK EPOCH 3 CODE EXECUTION FOR `@builder-actor`** |
+
+### Epoch 3 Execution Orders (Surgical Split: Core P0s First, Then Strategic UI + Mobile Polish in Epoch 4)
+
+- **For `@builder-actor` (Epoch 3 — Core P0 Backend, OAuth, Single-Truth Data & Slide 3 Hero Math):**
+  1. **`[P0-E1]` OAuth Auto-Redirect Fix:** Add `frontend/app/callback/page.tsx` (`http://localhost:3000/callback` default while keeping `:8000/callback`), remove `noopener,noreferrer` & add `BroadcastChannel` + `message` + 2s polling in `SwiggyOAuthModal.tsx`, fix stale `page.tsx` default URI, unwrap nested `redirect_uri` in `backend/app/swiggy_auth.py` + pytest.
+  2. **`[P0-E2]` Slide 3 Hero `₹129` Pizza + Multi-Vertical `/im` Trace:** Seed `Swiggy 99-Store / Campus Personal Margherita Pizza (₹129)` on `8:00 PM` Dinner Express; enforce delivery-fee-inclusive math in `concierge.py` (`₹129 + ₹15 = ₹144 ≤ ₹150` vs `₹178` cold solo); ensure Slide 3 Hero prompt invokes BOTH `mcp.swiggy.com/food` AND `mcp.swiggy.com/im` alongside `campus_express`.
+  3. **`[P0-E3]` 1-Click Demo Reset:** Add `POST /api/demo/reset` (cleanly re-seeds SQLite to `9/15` Dinner, `4/15` Night, clean orders/OTP/ratings) + compact `Reset Demo` button in `TopCommandShell.tsx` (keep header single-row at `1280px` & `1440px`!).
+  4. **`[P0-E4]` Single-Truth Data, Temps & Live-vs-Modeled Integrity Scrub:**
+     - Sync `backend/app/campus/express.py`, `seed.py`, `routes.py`, `Tab 1`, and `Tab 5` strictly to Epoch 2 canonical params: **`R = ₹180, H = ₹5, S = ₹60` → `n* = 4`** (every Express cost strictly includes `H`: `₹23` @ `n=10`, `₹20` @ `n=12`, `₹17` @ `n=15`) and ONE Newton thermal curve (**`T_0 = 80.0°C`, `T_amb = 24.0°C`, realistic `35–36 km/h` → `8 PM`: `65.1°C` avg / `63.7°C` Stop #1 / `62.3°C` Corridor Merge vs `42.5°C` solo**).
+     - Remove fake `96.4% Baseline target` from Tab 5's **Live Prototype Session Telemetry** (show `0 rated yet` until live ratings are logged via Tab 4!). Add missing `MODELED` badge on Tab 5 Hot Arrival KPI card; fix duplicate `"Prototype Simulation —"` footer prefix; clearly label Phase 1 Pilot (`4 Halls · 2 Slots · ₹10.4k–₹13k/mo`) vs Full KGP Steady-State (`10 Halls · ₹36.4k–₹42k/mo`).
+     - Fix Tab 1 `10:30 PM` wave strikethrough `₹49` next to `₹49` (apply Retroactive `₹25` Pilot Launch Fee Cap so open waves never show `₹49`!).
+     - Fix Tab 2 showing `"DAYTIME CAMPUS EATS"` and expired `11:00 AM` slots when global clock is `7:10 PM Dinner` (render evening-appropriate header & dinner/evening slots!).
+     - Update `shared/api-contract.md` for `POST /api/demo/reset` and canonical defaults.
+  5. **Strict Rules:** ZERO new top-level tabs; NEVER weaken `BLOCKED_TOOLS`; NEVER echo secrets; hand off to `@safety-verifier` for full gate check + server restart before pinging `@vp-critic`.
+
+- **Tiny Nits Queued for `@strategist-actor` (Can Batch in Epoch 4 alongside UI review):**
+  1. `ANSH_OFFER_AUDIT.md`: bump header `Epoch 1` → `Epoch 2`, align `5–18 km` → `5–16 km`, and note `₹25` Pilot Launch Fee Cap.
+  2. `STRATEGY_WAR_ROOM.md`: add 1-line `0% Instamart attach` CM1 stress check (`+₹5.7` to `+₹14.7`, still positive!).
+  3. `ANSH_SLIDE_UPGRADES.md` line 158: fix `"5-Row Risk & Mitigation Playbook"` → `"4-Row Risk & Mitigation Playbook"`.
