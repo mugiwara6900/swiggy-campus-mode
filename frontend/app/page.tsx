@@ -569,7 +569,7 @@ export default function SwiggyCampusModePage() {
 
       {/* Floating Toast */}
       {toast && (
-        <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full bg-swiggy-ink px-4 py-2 text-xs font-bold text-white shadow-xl border border-white/10 animate-fade-up">
+        <div className="fixed bottom-5 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full bg-swiggy-ink px-4 py-2 text-center text-xs font-bold text-white shadow-xl border border-white/10 animate-fade-up">
           {toast}
         </div>
       )}

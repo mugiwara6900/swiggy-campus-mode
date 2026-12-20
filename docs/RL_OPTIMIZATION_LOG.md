@@ -15,6 +15,7 @@
 | **2** | Hardened Strategy, CM1 Waterfall & Physics Lock | 8.6 | 8.7 | 8.8 | 6.5 | 6.8 | 6.4 | 7.3 | 0 | **75.25 / 100** | **STRATEGY APPROVED — Unlock Epoch 3 Core P0 Code** |
 | **3** | Core P0 Backend, OAuth Fix, Demo Reset & Slide 3 Hero | 8.7 | 9.0 | 8.8 | 7.1 | 8.2 | 8.4 | 8.6 | 0 | **83.80 / 100** | **PASS — Proceed to Epoch 4 UI Upgrades & Mobile Polish** |
 | **4** | Strategic Top-3 UI Upgrades + Mobile 390px Polish | 9.3 | 9.2 | 9.3 | 8.4 | 8.9 | 8.9 | 9.1 | 0 | **90.00 / 100** | **PASS — Fix Mobile Tab 1 Overflow & Polish for Epoch 5 E2E** |
+| **5** | Full 150s E2E Rehearsal, Offline Mock Parity & UI Polish (`soumya/e2e-polish-and-demo`) | 9.4 | 9.4 | 9.4 | 9.3 | 9.5 | 9.2 | 9.5 | 0 | **93.85 / 100** | **VERIFIED — Ready for Live Gemini + Swiggy OAuth & `SO-09` Recording** |
 
 ---
 
@@ -245,3 +246,28 @@ Every ticket below MUST be resolved inside `docs/ANSH_OFFER_AUDIT.md`, `docs/STR
 4. **`[P1-E5.4]` Live MCP X-Ray & `/callback` Polish Check:**
    - Ensure clicking **`Tools (21)`** in Tab 3 cleanly toggles a crisp tool inventory drawer (showing blocked COD tools badged crimson `BLOCKED`), and verify `frontend/app/callback/page.tsx` renders an informative state if visited without `?code=` (e.g., direct URL test).
    - Hand off to `@safety-verifier` for full gates + server restart + `POST /api/demo/reset` before pinging `@vp-critic` for our **Epoch 5 Full 150-Second Demo Rehearsal & E2E Stress Test**!
+
+---
+
+## Epoch 5 — Full 150-Second E2E Rehearsal, Offline Mock Parity & UI Craft Verification
+
+**Timestamp:** 2026-12-20 (`soumya/e2e-polish-and-demo` atop `746806c`)  
+**Automated Safety & Build Gates:**
+- **Backend `pytest`:** `20/20 passed` (`0.75s`) — PKCE S256, OAuth nested callback unwrap, 3/3 hard-blocked COD tools (`checkout`, `confirm_order`, `place_food_order`), Newton cooling (`65.1°C` vs `42.5°C`), `9→10` wave fee drop (`₹25 → ₹15`), OTP verify + `+₹5` earnings + temp rating, Corridor Merge roundtrip, `POST /api/demo/reset`, and Slide 3 Hero (`₹129 + ₹15 = ₹144 ≤ ₹150`).
+- **MCP Safety & Live OAuth Discovery (`scripts/mcp_smoke.py --check-discovery`):** `3/3` COD hard-blocks PASS + live `https://mcp.swiggy.com/.well-known/oauth-authorization-server` discovery PASS.
+- **Frontend Static & Production Build:** `tsc --noEmit` (0 errors), `npm run lint` (0 warnings/errors), `next build` (`5/5` static pages, clean bundle).
+- **Secret-Leak Guard:** Zero `.env`, `.swiggy_tokens.json`, or `*.db` files tracked by Git.
+
+### Engineering & Polish Upgrades Shipped (`soumya/e2e-polish-and-demo`)
+1. **1-to-1 Offline Mock Parity (`frontend/lib/mockData.ts`, `frontend/lib/api.ts`):** Eliminated all Epoch 0 drift in offline fallback data — aligned to canonical Newton physics (`T_0 = 80.0°C`, `T_amb = 24.0°C`, `k_box = 0.0115`, `k_solo = 0.0205` → `65.1°C` vs `42.5°C`), `₹25` Pilot Launch Fee Cap, `15`-meal EPP rack cap, `₹129` Slide 3 Hero Margherita Pizza on `8:00 PM`, `10:30 PM` seeded at `4/15`, evening pickup slots, all 6 Instamart add-ons, honest `live_hot_rating_pct: null` (zero fake `96.4%`), Phase 1 (`4 halls`) vs Full KGP (`10 halls`) split, plus full offline fallbacks for `triggerCorridorMerge()`, `rateHandoff()`, and `resetDemoState()`.
+2. **Accessibility & Demo Ergonomics (`CartDrawer.tsx`, `AiConciergeTab.tsx`, `ThermalCurveCard.tsx`, `app/page.tsx`):**
+   - Wired `Escape` keydown + backdrop click-to-close + `aria-modal="true"` on `CartDrawer.tsx` (parity with `SwiggyOAuthModal.tsx`).
+   - Added smooth auto-scroll to `AiConciergeTab.tsx` chat feed so clicking the **Slide 3 Hero** chip immediately brings the **`Join 8:00 PM Wave`** CTA above the fold (`y: 447–476px` inside `294–804px` chat container at `1440×900`, zero manual scrolling).
+   - Synced defensive fallback curve in `ThermalCurveCard.tsx` to canonical `80.0°C` physics and constrained floating toast width (`max-w-[calc(100vw-2rem)]`) on `390px` viewports.
+
+### Live Browser & 150-Second E2E Verification Results (`http://localhost:3000` + `http://127.0.0.1:8000`)
+- **Runtime Integrity:** `0` console errors, `0` uncaught page errors, `0` failed API calls (`NO OFFLINE SIM` badge).
+- **Desktop (`1440×900` & `1280×800`):** Single-row `100px` header, `overflowX = 0` across all 5 tabs, `ThermalCurveCard` `Express: 65.1°C (27m)` callout clears the yellow `60°C Hot & Crisp Threshold` badge cleanly, and all 6 Instamart cards render evenly in 1 row.
+- **Full 150-Second Interactive Journey:** Verified `9→10/15` join (`₹129` Hero pizza + `₹45` Instamart Coke → `₹25 → ₹15` fee drop + OTP `9583`) → `CartDrawer` `Escape` & backdrop close → Tab 4 `Mark Wave Arrived (65.1°C)` + OTP verify (`+₹5` live pulse) + `🔥 Hot` temp rating + Campus Eats KDS progression → Tab 5 Live `Student Hot SLA: 100%` + `R=180/H=5/S=60 → n*=4` + Whitespace Strip + 5-Gate Tracker → Tab 1 `10:30 PM` `4/15` Corridor Merge (`LBS + MMM → 11/15 • ₹15`, `63.7°C > 60°C`) → Tab 2 Day/Evening/Night supply flip → Tab 3 `Tools (21)` drawer (crimson `HARD-BLOCKED` COD tools) + Slide 3 Hero (`₹129 + ₹15 = ₹144 ≤ ₹150` above fold) + `Test COD Safeguard Lock` crimson trace → OAuth modal (`localhost:3000/callback`, `Escape` close) + `/callback` missing-code error UX → 1-Click `Reset` cleanly restoring `9/15` & `4/15`.
+- **Mobile (`390×844`):** `overflowX = 0` (`390 === 390`) on **ALL 5 tabs** (including active `10:30 PM` Corridor Merge CTA, stacked Tab 5 comparison cards, 5-Gate Tracker, and centered floating toast).
+- **Remaining Step Before Recording (`SO-09`):** Add `GEMINI_API_KEY` to local gitignored `backend/.env`, sign in via Phone + OTP in `Connect Swiggy MCP` (for live green `LIVE SWIGGY MCP` + `gemini_live_mcp` mode), and align final cues to Ansh's `AN-06` script.

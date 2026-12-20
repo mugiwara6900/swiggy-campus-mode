@@ -2,12 +2,15 @@ import {
   mockAuthStatus,
   mockConcierge,
   mockConsole,
+  mockCorridorMerge,
   mockEats,
   mockHalls,
   mockHealth,
   mockJoinWave,
   mockOpsSummary,
   mockPlaceEatsOrder,
+  mockRateHandoff,
+  mockResetDemo,
   mockUpdateOrderStatus,
   mockVerifyOtp,
   mockWaveArrive,
@@ -227,13 +230,18 @@ export async function triggerCorridorMerge(
   waveId: string,
   hallId: string
 ): Promise<CorridorMergeResponse> {
-  return apiFetch<CorridorMergeResponse>(
-    `/api/campus/express/waves/${encodeURIComponent(waveId)}/corridor-merge`,
-    {
-      method: "POST",
-      body: JSON.stringify({ hall_id: hallId }),
-    }
-  );
+  try {
+    return await apiFetch<CorridorMergeResponse>(
+      `/api/campus/express/waves/${encodeURIComponent(waveId)}/corridor-merge`,
+      {
+        method: "POST",
+        body: JSON.stringify({ hall_id: hallId }),
+      }
+    );
+  } catch (err) {
+    if (err instanceof ApiHttpError) throw err;
+    return mockCorridorMerge(waveId, hallId);
+  }
 }
 
 export async function joinExpressWave(
@@ -340,13 +348,7 @@ export async function rateHandoff(payload: {
     });
   } catch (err) {
     if (err instanceof ApiHttpError) throw err;
-    return {
-      order: mockConsole("lbs").wave_orders[0],
-      total_ratings_count: 1,
-      hot_ratings_count: payload.rating_temp === "hot" ? 1 : 0,
-      live_hot_rating_pct: payload.rating_temp === "hot" ? 100 : 0,
-      source: "campus_mode_sim",
-    };
+    return mockRateHandoff(payload.order_id, payload.rating_temp, payload.wait_mins);
   }
 }
 
@@ -370,11 +372,7 @@ export async function resetDemoState(): Promise<{
       source: "campus_mode_sim";
     }>("/api/demo/reset", { method: "POST" });
   } catch {
-    return {
-      reset: true,
-      message: "Offline demo state reset cleanly.",
-      source: "campus_mode_sim",
-    };
+    return mockResetDemo();
   }
 }
 

@@ -96,6 +96,18 @@ export function CartDrawer({
     disclaimer: string;
   } | null>(null);
 
+  useEffect(() => {
+    if (!open) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setConfirmedResult(null);
+        onClose();
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const isExpressCart =
@@ -220,10 +232,19 @@ export function CartDrawer({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-swiggy-ink/50 backdrop-blur-[2px]">
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-swiggy-ink/50 backdrop-blur-[2px]"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          setConfirmedResult(null);
+          onClose();
+        }
+      }}
+    >
       <div
         className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl animate-slide-in-right"
         role="dialog"
+        aria-modal="true"
         aria-label="Campus Mode Cart Drawer"
       >
         {/* Header */}

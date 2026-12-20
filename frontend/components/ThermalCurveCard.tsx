@@ -23,12 +23,12 @@ export function ThermalCurveCard({ wave }: ThermalCurveCardProps) {
     thermal.curve && thermal.curve.length >= 2
       ? thermal.curve
       : [
-          { minute: 0, express_c: 82, solo_c: 82 },
-          { minute: 10, express_c: 72, solo_c: 70 },
-          { minute: 18, express_c: thermal.express_arrival_c, solo_c: 62 },
-          { minute: 30, express_c: thermal.express_arrival_c, solo_c: 54 },
-          { minute: 45, express_c: thermal.express_arrival_c, solo_c: 46 },
-          { minute: 55, express_c: thermal.express_arrival_c, solo_c: thermal.solo_arrival_c },
+          { minute: 0, express_c: 80.0, solo_c: 80.0 },
+          { minute: 8, express_c: 75.1, solo_c: 71.5 },
+          { minute: 25, express_c: 66.0, solo_c: 57.5 },
+          { minute: 27, express_c: thermal.express_arrival_c, solo_c: 56.2 },
+          { minute: 45, express_c: thermal.express_arrival_c, solo_c: 46.3 },
+          { minute: 54, express_c: thermal.express_arrival_c, solo_c: thermal.solo_arrival_c },
         ];
 
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
